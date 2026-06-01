@@ -31,6 +31,7 @@
       --good:#22c55e;
       --warn:#f59e0b;
       --bad:#ff4d78;
+      --info:#0ea5e9;
 
       --shadow: 0 18px 40px rgba(70,45,130,.12);
       --shadow2: 0 10px 24px rgba(70,45,130,.10);
@@ -199,10 +200,11 @@
       font-size: 13.5px;
       border:1px solid rgba(135,120,200,.16);
       box-shadow: var(--shadow2);
-      transition: transform .15s ease, filter .15s ease;
+      transition: transform .15s ease, filter .15s ease, opacity .2s ease;
     }
     button:active{ transform: translateY(1px) scale(.99); }
     button:hover{ filter: saturate(1.05); }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
 
     .btn-primary{
       color:white;
@@ -227,6 +229,12 @@
       border:0;
       background: linear-gradient(135deg, #ff7aa0, var(--bad));
       box-shadow: 0 14px 28px rgba(255,77,120,.20);
+    }
+    .btn-warn{
+      color:white;
+      border:0;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 14px 28px rgba(245,158,11,.20);
     }
 
     .section{
@@ -265,6 +273,12 @@
       box-shadow: var(--shadow2);
       border-radius: var(--r1);
       padding: 14px;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease;
+    }
+
+    .session.running-card{
+      border-color: rgba(124,140,255,.42);
+      box-shadow: 0 12px 30px rgba(124,140,255,.16);
     }
 
     .session-top{
@@ -296,6 +310,37 @@
       background: rgba(34,197,94,.14);
       border-color: rgba(34,197,94,.22);
       color:#0f7a37;
+    }
+
+    .status-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:900;
+      border:1px solid transparent;
+    }
+    .status-ready{
+      background: rgba(14,165,233,.10);
+      color: #0369a1;
+      border-color: rgba(14,165,233,.16);
+    }
+    .status-running{
+      background: rgba(124,140,255,.14);
+      color:#4338ca;
+      border-color: rgba(124,140,255,.20);
+    }
+    .status-paused{
+      background: rgba(245,158,11,.14);
+      color:#b45309;
+      border-color: rgba(245,158,11,.20);
+    }
+    .status-done{
+      background: rgba(34,197,94,.14);
+      color:#15803d;
+      border-color: rgba(34,197,94,.20);
     }
 
     .session-grid{
@@ -440,6 +485,7 @@
         <button onclick="goToPrevDay()">روز قبل</button>
         <button class="btn-primary" onclick="goToNextDay()">روز بعد</button>
         <button class="btn-pink" onclick="addExtraSession()">+ افزودن نوبت اضافه</button>
+        <button onclick="requestNotificationPermission()">فعال‌سازی نوتیفیکیشن</button>
         <button onclick="resetToday()">ریست روز جاری</button>
         <button class="btn-danger" onclick="resetAllData()">پاک کردن کل اطلاعات</button>
       </div>
@@ -448,7 +494,7 @@
     <section class="glass section">
       <div class="section-title">
         <h2>نوبت‌های امروز</h2>
-        <div class="small">تغییر دقیقه‌ها بدون رندر کامل انجام می‌شود (روون‌تر روی گوشی).</div>
+        <div class="small">فقط یک تایمر همزمان اجرا می‌شود؛ تجربه پایدارتر روی گوشی ✨</div>
       </div>
       <div id="sessions" class="sessions"></div>
     </section>
@@ -515,15 +561,15 @@
       </div>
 
       <div class="footer-note">
-        اگر تایمر به پایان برسد: تیک خودکار + beep.
-        همه اطلاعات روی گوشی ذخیره می‌شوند (LocalStorage).
+        پایان تایمر = تیک خودکار + beep + نوتیفیکیشن در صورت مجوز.
+        همه اطلاعات روی گوشی ذخیره می‌شوند.
       </div>
     </section>
 
   </div>
 
 <script>
-  const STORAGE_KEY = "erfaneh-study-planner-v5";
+  const STORAGE_KEY = "erfaneh-study-planner-v6";
   const planMinutes = [90, 120, 150, 180, 210, 225, 240];
   const defaultAfterDay7 = 240;
   const DONE_THRESHOLD = 0.8;
@@ -543,10 +589,8 @@
       subject: "",
       minutes: minutes,
       completed: false,
-
       remainingSeconds: minutes * 60,
       running: false,
-
       startedAt: null,
       endTime: null
     };
@@ -592,12 +636,10 @@
       if (!parsed.days[parsed.currentDay]) {
         parsed.days[parsed.currentDay] = { sessions: getDefaultSessionsForDay(parsed.currentDay) };
       }
-
       Object.values(parsed.days).forEach(day => {
         if (!Array.isArray(day.sessions)) day.sessions = [];
         day.sessions = day.sessions.map(normalizeSession);
       });
-
       return parsed;
     } catch {
       return createInitialState();
@@ -677,6 +719,66 @@
     return Math.max(0, Math.ceil(remainingMs / 1000));
   }
 
+  function getSessionStatus(s){
+    if (s.completed) return "done";
+    if (s.running) return "running";
+    const fullSeconds = Number(s.minutes || 1) * 60;
+    if ((s.remainingSeconds || 0) < fullSeconds) return "paused";
+    return "ready";
+  }
+
+  function getStatusMeta(s){
+    const status = getSessionStatus(s);
+    if (status === "done") return {text:"تکمیل شد", cls:"status-done"};
+    if (status === "running") return {text:"در حال اجرا", cls:"status-running"};
+    if (status === "paused") return {text:"متوقف شده", cls:"status-paused"};
+    return {text:"آماده", cls:"status-ready"};
+  }
+
+  function getPrimaryActionMeta(s){
+    if (s.completed) return {label:"انجام شد", disabled:true, className:"btn-primary", mode:"none"};
+    if (s.running) return {label:"توقف", disabled:false, className:"btn-warn", mode:"pause"};
+    const fullSeconds = Number(s.minutes || 1) * 60;
+    if ((s.remainingSeconds || 0) < fullSeconds) {
+      return {label:"ادامه", disabled:false, className:"btn-primary", mode:"resume"};
+    }
+    return {label:"شروع", disabled:false, className:"btn-primary", mode:"start"};
+  }
+
+  function getRunningSessionAnywhere(exceptId = null){
+    for (const day of Object.values(state.days)) {
+      for (const s of (day.sessions || [])) {
+        if (s.running && s.id !== exceptId) return s;
+      }
+    }
+    return null;
+  }
+
+  function notifyTimerDone(session){
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("تایمر تمام شد ⏰", {
+          body: `${session.title}${session.subject ? " - " + session.subject : ""}`,
+          dir: "rtl"
+        });
+      }
+    } catch {}
+  }
+
+  function requestNotificationPermission(){
+    if (!("Notification" in window)) {
+      alert("مرورگر شما نوتیفیکیشن را پشتیبانی نمی‌کند.");
+      return;
+    }
+    Notification.requestPermission().then(permission => {
+      if (permission === "granted") {
+        alert("نوتیفیکیشن فعال شد 🎉");
+      } else {
+        alert("مجوز نوتیفیکیشن داده نشد.");
+      }
+    });
+  }
+
   function syncSessionTimeState(s){
     if (!s.running) return false;
     if (!s.endTime) {
@@ -692,9 +794,11 @@
       s.running = false;
       s.startedAt = null;
       s.endTime = null;
+
       if (!s.completed) {
         s.completed = true;
         beep();
+        notifyTimerDone(s);
         recalculateTotalStudyMinutes();
       }
       return true;
@@ -766,6 +870,8 @@
     const card = document.querySelector(`[data-session-id="${id}"]`);
     if(!card) return;
 
+    card.classList.toggle("running-card", s.running);
+
     const badge = card.querySelector(".badge");
     badge.classList.toggle("done", !!s.completed);
     badge.textContent = s.completed ? "تکمیل شد" : (Number(s.minutes||0) + " دقیقه");
@@ -777,6 +883,25 @@
 
     const t = card.querySelector(`#timer-${id}`);
     if(t) t.textContent = formatTime(getRemainingSeconds(s));
+
+    const statusEl = card.querySelector(`#status-${id}`);
+    if (statusEl) {
+      const meta = getStatusMeta(s);
+      statusEl.className = `status-pill ${meta.cls}`;
+      statusEl.textContent = meta.text;
+    }
+
+    const actionBtn = card.querySelector(`#primary-action-${id}`);
+    if (actionBtn) {
+      const meta = getPrimaryActionMeta(s);
+      actionBtn.textContent = meta.label;
+      actionBtn.disabled = meta.disabled;
+      actionBtn.className = meta.className;
+      actionBtn.setAttribute("data-mode", meta.mode);
+    }
+
+    const checkbox = card.querySelector(`input[type="checkbox"][data-check="${id}"]`);
+    if (checkbox) checkbox.checked = !!s.completed;
   }
 
   function renderSessions() {
@@ -787,14 +912,19 @@
       syncSessionTimeState(session);
 
       const card = document.createElement("div");
-      card.className = "session";
+      card.className = "session" + (session.running ? " running-card" : "");
       card.dataset.sessionId = session.id;
 
       const minutesVal = Number(session.minutes || 1);
+      const statusMeta = getStatusMeta(session);
+      const actionMeta = getPrimaryActionMeta(session);
 
       card.innerHTML = `
         <div class="session-top">
-          <div class="session-name">${session.title}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="session-name">${session.title}</div>
+            <div id="status-${session.id}" class="status-pill ${statusMeta.cls}">${statusMeta.text}</div>
+          </div>
           <div class="badge ${session.completed ? 'done' : ''}">
             ${session.completed ? 'تکمیل شد' : minutesVal + ' دقیقه'}
           </div>
@@ -824,15 +954,21 @@
           <div class="timerbox">
             <div class="timer" id="timer-${session.id}">${formatTime(getRemainingSeconds(session))}</div>
             <div class="timer-actions">
-              <button class="btn-primary" onclick="startTimer('${session.id}')">شروع</button>
-              <button onclick="pauseTimer('${session.id}')">توقف</button>
+              <button
+                id="primary-action-${session.id}"
+                class="${actionMeta.className}"
+                data-mode="${actionMeta.mode}"
+                ${actionMeta.disabled ? "disabled" : ""}
+                onclick="handlePrimaryAction('${session.id}')"
+              >${actionMeta.label}</button>
+
               <button class="btn-mint" onclick="resetTimer('${session.id}')">ریست</button>
             </div>
           </div>
         </div>
 
         <div class="checkrow">
-          <input type="checkbox" ${session.completed ? "checked" : ""} onchange="toggleComplete('${session.id}', this.checked)" />
+          <input type="checkbox" data-check="${session.id}" ${session.completed ? "checked" : ""} onchange="toggleComplete('${session.id}', this.checked)" />
           <span style="font-weight:800;color:#3b2f62;">این نوبت انجام شد</span>
           <button class="btn-danger" onclick="removeSession('${session.id}')">حذف نوبت</button>
         </div>
@@ -878,15 +1014,18 @@
     const s = findSession(id);
     if (!s) return;
 
-    s.completed = checked;
-
     if (checked) {
+      s.completed = true;
       s.running = false;
       s.startedAt = null;
       s.endTime = null;
       clearInterval(timers[id]);
       timers[id] = null;
     } else {
+      s.completed = false;
+      s.running = false;
+      s.startedAt = null;
+      s.endTime = null;
       if (s.remainingSeconds <= 0) {
         s.remainingSeconds = Number(s.minutes || 1) * 60;
       }
@@ -898,12 +1037,69 @@
     saveState();
   }
 
+  function handlePrimaryAction(id){
+    const s = findSession(id);
+    if (!s) return;
+
+    const meta = getPrimaryActionMeta(s);
+    if (meta.mode === "pause") pauseTimer(id);
+    else if (meta.mode === "resume") resumeTimer(id);
+    else if (meta.mode === "start") startTimer(id);
+  }
+
   function startTimer(id) {
     const s = findSession(id);
     if (!s || s.completed) return;
 
     syncSessionTimeState(s);
     if (s.running) return;
+
+    const another = getRunningSessionAnywhere(id);
+    if (another) {
+      alert("اول تایمر نوبتِ در حال اجرا را متوقف کن 🌸");
+      return;
+    }
+
+    s.running = true;
+    s.startedAt = Date.now();
+    s.endTime = Date.now() + (Math.max(0, Number(s.remainingSeconds || 0)) * 1000);
+
+    clearInterval(timers[id]);
+    timers[id] = setInterval(() => {
+      const current = findSession(id);
+      if (!current) {
+        clearInterval(timers[id]);
+        timers[id] = null;
+        return;
+      }
+
+      const finished = syncSessionTimeState(current);
+      updateSessionCardUI(id);
+
+      if (finished || !current.running) {
+        clearInterval(timers[id]);
+        timers[id] = null;
+        updateTopStatsOnly();
+        saveState();
+      } else {
+        saveState();
+      }
+    }, 1000);
+
+    updateSessionCardUI(id);
+    updateTopStatsOnly();
+    saveState();
+  }
+
+  function resumeTimer(id){
+    const s = findSession(id);
+    if (!s || s.completed || s.running) return;
+
+    const another = getRunningSessionAnywhere(id);
+    if (another) {
+      alert("فقط یک تایمر همزمان مجازه 😌");
+      return;
+    }
 
     s.running = true;
     s.startedAt = Date.now();
@@ -949,6 +1145,7 @@
     timers[id] = null;
 
     updateSessionCardUI(id);
+    updateTopStatsOnly();
     saveState();
   }
 
@@ -962,9 +1159,11 @@
     s.running = false;
     s.startedAt = null;
     s.endTime = null;
+    s.completed = false;
     s.remainingSeconds = Number(s.minutes || 1) * 60;
 
     updateSessionCardUI(id);
+    updateTopStatsOnly();
     saveState();
   }
 
@@ -987,7 +1186,7 @@
     renderAll();
   }
 
-  function stopVisibleDayTimers() {
+  function stopVisibleDayTimers(){
     Object.keys(timers).forEach(id => {
       clearInterval(timers[id]);
       timers[id] = null;
@@ -999,6 +1198,7 @@
     state.currentDay += 1;
     ensureCurrentDayExists();
     renderAll();
+    startVisibleTickers();
   }
 
   function goToPrevDay() {
@@ -1006,6 +1206,7 @@
     state.currentDay = Math.max(1, state.currentDay - 1);
     ensureCurrentDayExists();
     renderAll();
+    startVisibleTickers();
   }
 
   function resetToday() {
@@ -1015,6 +1216,7 @@
     state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
     recalculateTotalStudyMinutes();
     renderAll();
+    startVisibleTickers();
   }
 
   function resetAllData() {
@@ -1024,6 +1226,7 @@
     state = createInitialState();
     saveState();
     renderAll();
+    startVisibleTickers();
   }
 
   function beep() {
