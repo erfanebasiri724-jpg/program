@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#f6f1ff" />
   <title>مدیریت مطالعه عرفانه</title>
 
-  <!-- Professional Persian font (offline-safe: if not available, falls back nicely) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -524,14 +523,10 @@
   </div>
 
 <script>
-  const STORAGE_KEY = "erfaneh-study-planner-v4";
-
-  // plan: day 1..7, then fixed minimum 240
+  const STORAGE_KEY = "erfaneh-study-planner-v5";
   const planMinutes = [90, 120, 150, 180, 210, 225, 240];
   const defaultAfterDay7 = 240;
-
-  // analytics: "done day" threshold
-  const DONE_THRESHOLD = 0.8; // 80%
+  const DONE_THRESHOLD = 0.8;
 
   let timers = {};
   let state = loadState();
@@ -548,8 +543,12 @@
       subject: "",
       minutes: minutes,
       completed: false,
+
       remainingSeconds: minutes * 60,
-      running: false
+      running: false,
+
+      startedAt: null,
+      endTime: null
     };
   }
 
@@ -572,6 +571,16 @@
     };
   }
 
+  function normalizeSession(s){
+    if (typeof s.remainingSeconds !== "number" || !Number.isFinite(s.remainingSeconds)) {
+      s.remainingSeconds = Number(s.minutes || 1) * 60;
+    }
+    if (typeof s.running !== "boolean") s.running = false;
+    if (!("startedAt" in s)) s.startedAt = null;
+    if (!("endTime" in s)) s.endTime = null;
+    return s;
+  }
+
   function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return createInitialState();
@@ -580,7 +589,15 @@
       if (!parsed.days) parsed.days = {};
       if (!parsed.currentDay) parsed.currentDay = 1;
       if (typeof parsed.totalStudyMinutes !== "number") parsed.totalStudyMinutes = 0;
-      if (!parsed.days[parsed.currentDay]) parsed.days[parsed.currentDay] = { sessions: getDefaultSessionsForDay(parsed.currentDay) };
+      if (!parsed.days[parsed.currentDay]) {
+        parsed.days[parsed.currentDay] = { sessions: getDefaultSessionsForDay(parsed.currentDay) };
+      }
+
+      Object.values(parsed.days).forEach(day => {
+        if (!Array.isArray(day.sessions)) day.sessions = [];
+        day.sessions = day.sessions.map(normalizeSession);
+      });
+
       return parsed;
     } catch {
       return createInitialState();
@@ -592,7 +609,10 @@
   }
 
   function ensureCurrentDayExists() {
-    if (!state.days[state.currentDay]) state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
+    if (!state.days[state.currentDay]) {
+      state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
+    }
+    state.days[state.currentDay].sessions = state.days[state.currentDay].sessions.map(normalizeSession);
   }
 
   function getSessionsToday(){
@@ -605,6 +625,7 @@
   }
 
   function formatTime(totalSeconds) {
+    totalSeconds = Math.max(0, Math.ceil(totalSeconds));
     const min = Math.floor(totalSeconds / 60);
     const sec = totalSeconds % 60;
     return String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
@@ -624,7 +645,6 @@
       .replaceAll("'", "&#039;");
   }
 
-  // target today = max(planMinimum, sum of session minutes)
   function getTargetMinutesToday(){
     const sessions = getSessionsToday();
     const sum = sessions.reduce((a,s) => a + Number(s.minutes || 0), 0);
@@ -641,13 +661,74 @@
   function recalculateTotalStudyMinutes() {
     let total = 0;
     Object.values(state.days).forEach(day => {
-      (day.sessions || []).forEach(s => { if (s.completed) total += Number(s.minutes || 0); });
+      (day.sessions || []).forEach(s => {
+        if (s.completed) total += Number(s.minutes || 0);
+      });
     });
     state.totalStudyMinutes = total;
     saveState();
   }
 
+  function getRemainingSeconds(s){
+    if (!s.running || !s.endTime) {
+      return Math.max(0, Number(s.remainingSeconds || 0));
+    }
+    const remainingMs = s.endTime - Date.now();
+    return Math.max(0, Math.ceil(remainingMs / 1000));
+  }
+
+  function syncSessionTimeState(s){
+    if (!s.running) return false;
+    if (!s.endTime) {
+      s.running = false;
+      return false;
+    }
+
+    const remaining = getRemainingSeconds(s);
+    s.remainingSeconds = remaining;
+
+    if (remaining <= 0) {
+      s.remainingSeconds = 0;
+      s.running = false;
+      s.startedAt = null;
+      s.endTime = null;
+      if (!s.completed) {
+        s.completed = true;
+        beep();
+        recalculateTotalStudyMinutes();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function syncAllRunningSessions(){
+    let changed = false;
+    Object.values(state.days).forEach(day => {
+      (day.sessions || []).forEach(s => {
+        const beforeCompleted = s.completed;
+        const beforeRemaining = s.remainingSeconds;
+        const beforeRunning = s.running;
+
+        const finished = syncSessionTimeState(s);
+
+        if (
+          finished ||
+          beforeCompleted !== s.completed ||
+          beforeRemaining !== s.remainingSeconds ||
+          beforeRunning !== s.running
+        ) {
+          changed = true;
+        }
+      });
+    });
+
+    if (changed) saveState();
+  }
+
   function updateTopStatsOnly(){
+    syncAllRunningSessions();
+
     const target = getTargetMinutesToday();
     const minPlan = getPlanMinimum(state.currentDay);
     const sum = getSessionsToday().reduce((a,s)=>a+Number(s.minutes||0),0);
@@ -680,6 +761,8 @@
     const s = findSession(id);
     if(!s) return;
 
+    syncSessionTimeState(s);
+
     const card = document.querySelector(`[data-session-id="${id}"]`);
     if(!card) return;
 
@@ -693,13 +776,16 @@
     if(range) range.value = Number(s.minutes||1);
 
     const t = card.querySelector(`#timer-${id}`);
-    if(t) t.textContent = formatTime(s.remainingSeconds);
+    if(t) t.textContent = formatTime(getRemainingSeconds(s));
   }
 
   function renderSessions() {
     const wrap = document.getElementById("sessions");
     wrap.innerHTML = "";
+
     getSessionsToday().forEach(session => {
+      syncSessionTimeState(session);
+
       const card = document.createElement("div");
       card.className = "session";
       card.dataset.sessionId = session.id;
@@ -736,7 +822,7 @@
           </div>
 
           <div class="timerbox">
-            <div class="timer" id="timer-${session.id}">${formatTime(session.remainingSeconds)}</div>
+            <div class="timer" id="timer-${session.id}">${formatTime(getRemainingSeconds(session))}</div>
             <div class="timer-actions">
               <button class="btn-primary" onclick="startTimer('${session.id}')">شروع</button>
               <button onclick="pauseTimer('${session.id}')">توقف</button>
@@ -762,7 +848,6 @@
     saveState();
   }
 
-  // ---------- Mutations ----------
   function updateSubject(id, value) {
     const s = findSession(id);
     if (!s) return;
@@ -770,7 +855,6 @@
     saveState();
   }
 
-  // smooth update: no full render
   function updateMinutesLive(id, value) {
     const s = findSession(id);
     if (!s) return;
@@ -798,8 +882,14 @@
 
     if (checked) {
       s.running = false;
+      s.startedAt = null;
+      s.endTime = null;
       clearInterval(timers[id]);
       timers[id] = null;
+    } else {
+      if (s.remainingSeconds <= 0) {
+        s.remainingSeconds = Number(s.minutes || 1) * 60;
+      }
     }
 
     recalculateTotalStudyMinutes();
@@ -811,48 +901,69 @@
   function startTimer(id) {
     const s = findSession(id);
     if (!s || s.completed) return;
-    if (timers[id]) return;
+
+    syncSessionTimeState(s);
+    if (s.running) return;
 
     s.running = true;
+    s.startedAt = Date.now();
+    s.endTime = Date.now() + (Math.max(0, Number(s.remainingSeconds || 0)) * 1000);
 
+    clearInterval(timers[id]);
     timers[id] = setInterval(() => {
-      if (s.remainingSeconds > 0) {
-        s.remainingSeconds--;
-        const el = document.getElementById("timer-" + id);
-        if (el) el.textContent = formatTime(s.remainingSeconds);
-        saveState();
-      } else {
+      const current = findSession(id);
+      if (!current) {
         clearInterval(timers[id]);
         timers[id] = null;
-        s.running = false;
-        s.completed = true;
-        beep();
-        recalculateTotalStudyMinutes();
-        updateSessionCardUI(id);
+        return;
+      }
+
+      const finished = syncSessionTimeState(current);
+      updateSessionCardUI(id);
+
+      if (finished || !current.running) {
+        clearInterval(timers[id]);
+        timers[id] = null;
         updateTopStatsOnly();
+        saveState();
+      } else {
         saveState();
       }
     }, 1000);
 
+    updateSessionCardUI(id);
+    updateTopStatsOnly();
     saveState();
   }
 
   function pauseTimer(id) {
     const s = findSession(id);
     if (!s) return;
+
+    s.remainingSeconds = getRemainingSeconds(s);
+    s.running = false;
+    s.startedAt = null;
+    s.endTime = null;
+
     clearInterval(timers[id]);
     timers[id] = null;
-    s.running = false;
+
+    updateSessionCardUI(id);
     saveState();
   }
 
   function resetTimer(id) {
     const s = findSession(id);
     if (!s) return;
+
     clearInterval(timers[id]);
     timers[id] = null;
+
     s.running = false;
+    s.startedAt = null;
+    s.endTime = null;
     s.remainingSeconds = Number(s.minutes || 1) * 60;
+
     updateSessionCardUI(id);
     saveState();
   }
@@ -876,15 +987,22 @@
     renderAll();
   }
 
+  function stopVisibleDayTimers() {
+    Object.keys(timers).forEach(id => {
+      clearInterval(timers[id]);
+      timers[id] = null;
+    });
+  }
+
   function goToNextDay() {
-    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+    stopVisibleDayTimers();
     state.currentDay += 1;
     ensureCurrentDayExists();
     renderAll();
   }
 
   function goToPrevDay() {
-    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+    stopVisibleDayTimers();
     state.currentDay = Math.max(1, state.currentDay - 1);
     ensureCurrentDayExists();
     renderAll();
@@ -892,8 +1010,8 @@
 
   function resetToday() {
     if (!confirm("روز جاری ریست شود؟")) return;
-    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
 
+    stopVisibleDayTimers();
     state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
     recalculateTotalStudyMinutes();
     renderAll();
@@ -901,8 +1019,8 @@
 
   function resetAllData() {
     if (!confirm("کل اطلاعات پاک شود؟")) return;
-    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
 
+    stopVisibleDayTimers();
     state = createInitialState();
     saveState();
     renderAll();
@@ -923,7 +1041,6 @@
     } catch {}
   }
 
-  // ---------- Analytics & Chart ----------
   function getDoneMinutesForDay(dayNumber){
     const day = state.days[dayNumber];
     if(!day || !Array.isArray(day.sessions)) return 0;
@@ -1023,7 +1140,6 @@
     if(!canvas) return;
     const ctx = canvas.getContext("2d");
 
-    // crisp on high-DPI
     const cssWidth = canvas.clientWidth || 900;
     const cssHeight = Math.max(220, Math.round(cssWidth * 0.31));
     const dpr = window.devicePixelRatio || 1;
@@ -1044,7 +1160,6 @@
     const maxVal = Math.max(10, ...done, ...target);
     const y = v => pad.t + (1 - (v / maxVal)) * H;
 
-    // grid
     ctx.strokeStyle = "rgba(120,110,160,.16)";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1055,7 +1170,6 @@
     }
     ctx.stroke();
 
-    // y labels
     ctx.fillStyle = "rgba(95,80,140,.75)";
     ctx.font = "12px Vazirmatn, Tahoma, sans-serif";
     ctx.textAlign = "right";
@@ -1066,7 +1180,6 @@
       ctx.fillText(String(val), pad.l - 8, yy);
     }
 
-    // bars
     const gap = 10;
     const barW = (W - gap*(n-1)) / n;
 
@@ -1089,7 +1202,6 @@
       ctx.fillText("روز " + labels[i], x + barW/2, pad.t + H + 8);
     }
 
-    // target dotted line
     ctx.strokeStyle = "rgba(60,45,120,.85)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6,6]);
@@ -1104,7 +1216,10 @@
   }
 
   function updateProgressReport(){
-    const set = (id,val) => { const el=document.getElementById(id); if(el) el.textContent = val; };
+    const set = (id,val) => {
+      const el=document.getElementById(id);
+      if(el) el.textContent = val;
+    };
     set("daysDone", computeDaysDoneCount());
     set("streakNow", computeStreakNow());
     set("streakBest", computeBestStreak());
@@ -1113,15 +1228,69 @@
     drawWeekChart();
   }
 
-  // redraw chart on resize (mobile rotate)
+  function startVisibleTickers(){
+    stopVisibleDayTimers();
+
+    getSessionsToday().forEach(s => {
+      if (!s.running) return;
+
+      timers[s.id] = setInterval(() => {
+        const current = findSession(s.id);
+        if (!current) {
+          clearInterval(timers[s.id]);
+          timers[s.id] = null;
+          return;
+        }
+
+        const finished = syncSessionTimeState(current);
+        updateSessionCardUI(current.id);
+
+        if (finished || !current.running) {
+          clearInterval(timers[current.id]);
+          timers[current.id] = null;
+          updateTopStatsOnly();
+          saveState();
+        }
+      }, 1000);
+    });
+  }
+
+  function stopVisibleDayTimers(){
+    Object.keys(timers).forEach(id => {
+      clearInterval(timers[id]);
+      timers[id] = null;
+    });
+  }
+
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(drawWeekChart, 120);
   });
 
-  // Start
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      syncAllRunningSessions();
+      renderAll();
+      startVisibleTickers();
+    }
+  });
+
+  window.addEventListener("focus", () => {
+    syncAllRunningSessions();
+    renderAll();
+    startVisibleTickers();
+  });
+
+  window.addEventListener("load", () => {
+    syncAllRunningSessions();
+    renderAll();
+    startVisibleTickers();
+  });
+
+  syncAllRunningSessions();
   renderAll();
+  startVisibleTickers();
 </script>
 </body>
 </html>
