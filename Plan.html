@@ -1,1 +1,1127 @@
-# program
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1ff" />
+  <title>مدیریت مطالعه عرفانه</title>
+
+  <!-- Professional Persian font (offline-safe: if not available, falls back nicely) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#ffffff;
+      --bg1:#fbf7ff;
+      --bg2:#f3f7ff;
+      --bg3:#f7fbff;
+
+      --card: rgba(255,255,255,.72);
+      --card2: rgba(255,255,255,.9);
+      --stroke: rgba(255,255,255,.65);
+      --stroke2: rgba(135,120,200,.18);
+
+      --text:#221b33;
+      --muted:#6b6380;
+
+      --p1:#7c8cff;
+      --p2:#a78bfa;
+      --p3:#ff8fc2;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ff4d78;
+
+      --shadow: 0 18px 40px rgba(70,45,130,.12);
+      --shadow2: 0 10px 24px rgba(70,45,130,.10);
+
+      --r1: 26px;
+      --r2: 20px;
+      --r3: 16px;
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: Vazirmatn, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 12% 8%, rgba(255,143,194,.18), transparent 55%),
+        radial-gradient(900px 600px at 86% 18%, rgba(167,139,250,.18), transparent 55%),
+        radial-gradient(900px 600px at 30% 92%, rgba(124,140,255,.16), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      padding: 18px 14px 26px;
+    }
+
+    .container{ max-width: 980px; margin: 0 auto; }
+
+    .glass{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      border-radius: var(--r1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero{
+      padding: 18px 16px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(600px 260px at 10% 0%, rgba(255,143,194,.22), transparent 60%),
+        radial-gradient(600px 260px at 90% 0%, rgba(124,140,255,.20), transparent 60%);
+      pointer-events:none;
+      filter:saturate(1.1);
+    }
+    .hero > *{ position:relative; }
+
+    .topline{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+
+    .title{
+      margin:0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -.2px;
+      color: #231a3d;
+    }
+
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(135,120,200,.18);
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #3b2f62;
+      box-shadow: var(--shadow2);
+      white-space:nowrap;
+    }
+
+    .subtitle{
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .kpi{
+      grid-column: span 4;
+      padding: 14px;
+      border-radius: var(--r2);
+      background: var(--card2);
+      border: 1px solid rgba(135,120,200,.16);
+      box-shadow: var(--shadow2);
+      min-height: 92px;
+    }
+    @media (max-width: 820px){
+      .kpi{ grid-column: span 6; }
+    }
+    @media (max-width: 520px){
+      .kpi{ grid-column: span 12; }
+    }
+
+    .kpi .label{
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .kpi .value{
+      font-size: 24px;
+      font-weight: 900;
+      color:#2a1f48;
+      letter-spacing: -.2px;
+    }
+    .kpi .hint{
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .progressbar{
+      height: 12px;
+      background: rgba(167,139,250,.18);
+      border-radius: 999px;
+      overflow:hidden;
+      margin-top: 10px;
+      border: 1px solid rgba(135,120,200,.12);
+    }
+    .progressfill{
+      height:100%;
+      width:0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p3), var(--p2), var(--p1));
+      transition: width .25s ease;
+    }
+
+    .actions{
+      margin-top: 14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    button{
+      border:0;
+      cursor:pointer;
+      font-family:inherit;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.9);
+      color:#3b2f62;
+      font-weight: 800;
+      font-size: 13.5px;
+      border:1px solid rgba(135,120,200,.16);
+      box-shadow: var(--shadow2);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+    button:hover{ filter: saturate(1.05); }
+
+    .btn-primary{
+      color:white;
+      border:0;
+      background: linear-gradient(135deg, var(--p2), var(--p1));
+      box-shadow: 0 14px 28px rgba(124,140,255,.22);
+    }
+    .btn-pink{
+      color:white;
+      border:0;
+      background: linear-gradient(135deg, #ffb3d9, var(--p3));
+      box-shadow: 0 14px 28px rgba(255,143,194,.22);
+    }
+    .btn-mint{
+      color:white;
+      border:0;
+      background: linear-gradient(135deg, #7ee7c7, #2dd4bf);
+      box-shadow: 0 14px 28px rgba(45,212,191,.18);
+    }
+    .btn-danger{
+      color:white;
+      border:0;
+      background: linear-gradient(135deg, #ff7aa0, var(--bad));
+      box-shadow: 0 14px 28px rgba(255,77,120,.20);
+    }
+
+    .section{
+      margin-top: 14px;
+      padding: 14px;
+    }
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2{
+      margin:0;
+      font-size: 18px;
+      font-weight: 900;
+      color:#2a1f48;
+      letter-spacing: -.2px;
+    }
+
+    .small{
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .sessions{ display:grid; gap: 12px; }
+
+    .session{
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(135,120,200,.16);
+      box-shadow: var(--shadow2);
+      border-radius: var(--r1);
+      padding: 14px;
+    }
+
+    .session-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+
+    .session-name{
+      font-size: 15.5px;
+      font-weight: 900;
+      color:#2a1f48;
+    }
+
+    .badge{
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(167,139,250,.16);
+      color:#4f3fb4;
+      border:1px solid rgba(167,139,250,.22);
+      white-space:nowrap;
+    }
+    .badge.done{
+      background: rgba(34,197,94,.14);
+      border-color: rgba(34,197,94,.22);
+      color:#0f7a37;
+    }
+
+    .session-grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 12px;
+    }
+    @media (max-width: 760px){ .session-grid{ grid-template-columns:1fr; } }
+
+    label{
+      display:block;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 800;
+      margin: 10px 0 8px;
+    }
+
+    input[type="text"], input[type="number"]{
+      width:100%;
+      border: 1px solid rgba(135,120,200,.18);
+      border-radius: 16px;
+      padding: 12px 12px;
+      font-size: 14px;
+      outline: none;
+      background: rgba(255,255,255,.96);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.0);
+    }
+    input[type="text"]:focus, input[type="number"]:focus{
+      border-color: rgba(124,140,255,.55);
+      box-shadow: 0 0 0 4px rgba(124,140,255,.18);
+    }
+
+    .row2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px){ .row2{ grid-template-columns: 1fr; } }
+
+    input[type="range"]{
+      width:100%;
+      height: 36px;
+      accent-color: #7c8cff;
+    }
+
+    .timerbox{
+      border-radius: var(--r1);
+      border: 1px solid rgba(135,120,200,.16);
+      background:
+        radial-gradient(500px 220px at 0% 0%, rgba(255,143,194,.18), transparent 60%),
+        radial-gradient(520px 240px at 100% 0%, rgba(124,140,255,.16), transparent 60%),
+        linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.72));
+      padding: 12px;
+      box-shadow: var(--shadow2);
+    }
+
+    .timer{
+      direction:ltr;
+      text-align:center;
+      font-size: 30px;
+      font-weight: 1000;
+      letter-spacing: .5px;
+      color:#2c2160;
+      margin: 6px 0 10px;
+    }
+
+    .timer-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+
+    .checkrow{
+      margin-top: 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    input[type="checkbox"]{
+      width: 20px; height: 20px;
+      accent-color:#7c8cff;
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(135,120,200,.16);
+      margin: 12px 0;
+      border-radius:999px;
+    }
+
+    .chartwrap{
+      background: rgba(255,255,255,.88);
+      border:1px solid rgba(135,120,200,.16);
+      border-radius: var(--r1);
+      padding: 12px;
+      box-shadow: var(--shadow2);
+    }
+    canvas{ display:block; width:100%; height:auto; }
+
+    .footer-note{ margin-top:10px; color:var(--muted); font-size:12.5px; line-height:1.9; }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <section class="glass hero">
+      <div class="topline">
+        <h1 class="title">مدیریت مطالعه عرفانه</h1>
+        <div class="chip" id="dayLabel">روز 1</div>
+      </div>
+
+      <p class="subtitle">
+        هدف روزانه <b>پویا</b> است: جمع زمان نوبت‌ها (اما کمتر از حداقل آن روز نمی‌شود).
+        <br/>
+        روزهای ۱ تا ۷ تدریجی، و از روز ۸ به بعد حداقل <b>۲۴۰ دقیقه (۴ ساعت)</b>.
+      </p>
+
+      <div class="grid">
+        <div class="kpi">
+          <div class="label">هدف امروز</div>
+          <div class="value" id="targetToday">—</div>
+          <div class="hint" id="targetHint"></div>
+        </div>
+
+        <div class="kpi">
+          <div class="label">مطالعه انجام‌شده امروز</div>
+          <div class="value" id="doneToday">0 دقیقه</div>
+        </div>
+
+        <div class="kpi">
+          <div class="label">پیشرفت امروز</div>
+          <div class="value" id="progressPercent">0%</div>
+          <div class="progressbar"><div class="progressfill" id="progressFill"></div></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button onclick="goToPrevDay()">روز قبل</button>
+        <button class="btn-primary" onclick="goToNextDay()">روز بعد</button>
+        <button class="btn-pink" onclick="addExtraSession()">+ افزودن نوبت اضافه</button>
+        <button onclick="resetToday()">ریست روز جاری</button>
+        <button class="btn-danger" onclick="resetAllData()">پاک کردن کل اطلاعات</button>
+      </div>
+    </section>
+
+    <section class="glass section">
+      <div class="section-title">
+        <h2>نوبت‌های امروز</h2>
+        <div class="small">تغییر دقیقه‌ها بدون رندر کامل انجام می‌شود (روون‌تر روی گوشی).</div>
+      </div>
+      <div id="sessions" class="sessions"></div>
+    </section>
+
+    <section class="glass section">
+      <div class="section-title">
+        <h2>آمار و نمودار</h2>
+        <div class="small">روز انجام‌شده = حداقل ۸۰٪ هدف روز</div>
+      </div>
+
+      <div class="grid">
+        <div class="kpi">
+          <div class="label">نوبت تکمیل‌شده امروز</div>
+          <div class="value" id="completedSessions">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">کل نوبت‌های امروز</div>
+          <div class="value" id="totalSessions">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">مجموع مطالعه کل</div>
+          <div class="value" id="weeklyStudy">0</div>
+          <div class="hint">دقیقه</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid">
+        <div class="kpi">
+          <div class="label">روزهای انجام‌شده (≥۸۰٪)</div>
+          <div class="value" id="daysDone">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">زنجیره فعلی</div>
+          <div class="value" id="streakNow">0</div>
+          <div class="hint">روز پشت سر هم</div>
+        </div>
+        <div class="kpi">
+          <div class="label">بهترین زنجیره</div>
+          <div class="value" id="streakBest">0</div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div class="kpi">
+          <div class="label">میانگین دقیقه/روز</div>
+          <div class="value" id="avgPerDay">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">بیشترین مطالعه در یک روز</div>
+          <div class="value" id="maxDay">0</div>
+          <div class="hint">دقیقه</div>
+        </div>
+        <div class="kpi">
+          <div class="label">نمایش نمودار</div>
+          <div class="value" style="font-size:14px;font-weight:900;color:#2a1f48;">۷ روز اخیر</div>
+          <div class="hint">میله: انجام‌شده | خط: هدف</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;" class="chartwrap">
+        <canvas id="weekChart" width="900" height="280"></canvas>
+      </div>
+
+      <div class="footer-note">
+        اگر تایمر به پایان برسد: تیک خودکار + beep.
+        همه اطلاعات روی گوشی ذخیره می‌شوند (LocalStorage).
+      </div>
+    </section>
+
+  </div>
+
+<script>
+  const STORAGE_KEY = "erfaneh-study-planner-v4";
+
+  // plan: day 1..7, then fixed minimum 240
+  const planMinutes = [90, 120, 150, 180, 210, 225, 240];
+  const defaultAfterDay7 = 240;
+
+  // analytics: "done day" threshold
+  const DONE_THRESHOLD = 0.8; // 80%
+
+  let timers = {};
+  let state = loadState();
+
+  function getPlanMinimum(dayNumber){
+    if (dayNumber <= planMinutes.length) return planMinutes[dayNumber - 1];
+    return defaultAfterDay7;
+  }
+
+  function createSessionObject(index, minutes) {
+    return {
+      id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2),
+      title: "نوبت " + index,
+      subject: "",
+      minutes: minutes,
+      completed: false,
+      remainingSeconds: minutes * 60,
+      running: false
+    };
+  }
+
+  function getDefaultSessionsForDay(dayNumber) {
+    const target = getPlanMinimum(dayNumber);
+    if (target === 90)  return [createSessionObject(1,45), createSessionObject(2,45)];
+    if (target === 120) return [createSessionObject(1,60), createSessionObject(2,60)];
+    if (target === 150) return [createSessionObject(1,50), createSessionObject(2,50), createSessionObject(3,50)];
+    if (target === 180) return [createSessionObject(1,60), createSessionObject(2,60), createSessionObject(3,60)];
+    if (target === 210) return [createSessionObject(1,70), createSessionObject(2,70), createSessionObject(3,70)];
+    if (target === 225) return [createSessionObject(1,75), createSessionObject(2,75), createSessionObject(3,75)];
+    return [createSessionObject(1,60), createSessionObject(2,60), createSessionObject(3,60), createSessionObject(4,60)];
+  }
+
+  function createInitialState() {
+    return {
+      currentDay: 1,
+      totalStudyMinutes: 0,
+      days: { 1: { sessions: getDefaultSessionsForDay(1) } }
+    };
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed.days) parsed.days = {};
+      if (!parsed.currentDay) parsed.currentDay = 1;
+      if (typeof parsed.totalStudyMinutes !== "number") parsed.totalStudyMinutes = 0;
+      if (!parsed.days[parsed.currentDay]) parsed.days[parsed.currentDay] = { sessions: getDefaultSessionsForDay(parsed.currentDay) };
+      return parsed;
+    } catch {
+      return createInitialState();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function ensureCurrentDayExists() {
+    if (!state.days[state.currentDay]) state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
+  }
+
+  function getSessionsToday(){
+    ensureCurrentDayExists();
+    return state.days[state.currentDay].sessions;
+  }
+
+  function findSession(id) {
+    return getSessionsToday().find(s => s.id === id);
+  }
+
+  function formatTime(totalSeconds) {
+    const min = Math.floor(totalSeconds / 60);
+    const sec = totalSeconds % 60;
+    return String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+
+  function getDayLabel(day) {
+    if (day <= 7) return "روز " + day + " از ۷";
+    return "روز " + day + " (تثبیت ۴ ساعت)";
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  // target today = max(planMinimum, sum of session minutes)
+  function getTargetMinutesToday(){
+    const sessions = getSessionsToday();
+    const sum = sessions.reduce((a,s) => a + Number(s.minutes || 0), 0);
+    const minPlan = getPlanMinimum(state.currentDay);
+    return Math.max(minPlan, sum);
+  }
+
+  function calculateDoneMinutesForToday() {
+    return getSessionsToday()
+      .filter(s => s.completed)
+      .reduce((sum, s) => sum + Number(s.minutes || 0), 0);
+  }
+
+  function recalculateTotalStudyMinutes() {
+    let total = 0;
+    Object.values(state.days).forEach(day => {
+      (day.sessions || []).forEach(s => { if (s.completed) total += Number(s.minutes || 0); });
+    });
+    state.totalStudyMinutes = total;
+    saveState();
+  }
+
+  function updateTopStatsOnly(){
+    const target = getTargetMinutesToday();
+    const minPlan = getPlanMinimum(state.currentDay);
+    const sum = getSessionsToday().reduce((a,s)=>a+Number(s.minutes||0),0);
+
+    const done = calculateDoneMinutesForToday();
+    const progress = target ? Math.min(100, Math.round((done / target) * 100)) : 0;
+
+    const sessions = getSessionsToday();
+    const completed = sessions.filter(s => s.completed).length;
+
+    document.getElementById("dayLabel").textContent = getDayLabel(state.currentDay);
+    document.getElementById("targetToday").textContent = target + " دقیقه";
+    document.getElementById("targetHint").textContent =
+      (sum < minPlan)
+        ? `جمع نوبت‌ها: ${sum} دقیقه (حداقل امروز: ${minPlan})`
+        : `جمع نوبت‌ها: ${sum} دقیقه`;
+
+    document.getElementById("doneToday").textContent = done + " دقیقه";
+    document.getElementById("progressPercent").textContent = progress + "%";
+    document.getElementById("progressFill").style.width = progress + "%";
+
+    document.getElementById("completedSessions").textContent = completed;
+    document.getElementById("totalSessions").textContent = sessions.length;
+    document.getElementById("weeklyStudy").textContent = state.totalStudyMinutes;
+
+    updateProgressReport();
+  }
+
+  function updateSessionCardUI(id){
+    const s = findSession(id);
+    if(!s) return;
+
+    const card = document.querySelector(`[data-session-id="${id}"]`);
+    if(!card) return;
+
+    const badge = card.querySelector(".badge");
+    badge.classList.toggle("done", !!s.completed);
+    badge.textContent = s.completed ? "تکمیل شد" : (Number(s.minutes||0) + " دقیقه");
+
+    const num = card.querySelector(`input[type="number"][data-minutes="${id}"]`);
+    const range = card.querySelector(`input[type="range"][data-range="${id}"]`);
+    if(num) num.value = Number(s.minutes||1);
+    if(range) range.value = Number(s.minutes||1);
+
+    const t = card.querySelector(`#timer-${id}`);
+    if(t) t.textContent = formatTime(s.remainingSeconds);
+  }
+
+  function renderSessions() {
+    const wrap = document.getElementById("sessions");
+    wrap.innerHTML = "";
+    getSessionsToday().forEach(session => {
+      const card = document.createElement("div");
+      card.className = "session";
+      card.dataset.sessionId = session.id;
+
+      const minutesVal = Number(session.minutes || 1);
+
+      card.innerHTML = `
+        <div class="session-top">
+          <div class="session-name">${session.title}</div>
+          <div class="badge ${session.completed ? 'done' : ''}">
+            ${session.completed ? 'تکمیل شد' : minutesVal + ' دقیقه'}
+          </div>
+        </div>
+
+        <div class="session-grid">
+          <div>
+            <label>موضوع مطالعه</label>
+            <input type="text" value="${escapeHtml(session.subject || '')}" placeholder="مثلاً شبکه، دیتابیس..."
+              oninput="updateSubject('${session.id}', this.value)" />
+
+            <label>مدت نوبت (دقیقه)</label>
+            <div class="row2">
+              <input type="number" min="1" step="1" value="${minutesVal}"
+                data-minutes="${session.id}"
+                oninput="updateMinutesLive('${session.id}', this.value)" />
+
+              <input type="range" min="1" max="240" step="1" value="${minutesVal}"
+                data-range="${session.id}"
+                oninput="updateMinutesLive('${session.id}', this.value)" />
+            </div>
+            <div class="small" style="margin-top:8px;">
+              اگر تایمر روشن باشد، مدت جدید بعد از «ریست تایمر» اعمال می‌شود.
+            </div>
+          </div>
+
+          <div class="timerbox">
+            <div class="timer" id="timer-${session.id}">${formatTime(session.remainingSeconds)}</div>
+            <div class="timer-actions">
+              <button class="btn-primary" onclick="startTimer('${session.id}')">شروع</button>
+              <button onclick="pauseTimer('${session.id}')">توقف</button>
+              <button class="btn-mint" onclick="resetTimer('${session.id}')">ریست</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkrow">
+          <input type="checkbox" ${session.completed ? "checked" : ""} onchange="toggleComplete('${session.id}', this.checked)" />
+          <span style="font-weight:800;color:#3b2f62;">این نوبت انجام شد</span>
+          <button class="btn-danger" onclick="removeSession('${session.id}')">حذف نوبت</button>
+        </div>
+      `;
+
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    renderSessions();
+    updateTopStatsOnly();
+    saveState();
+  }
+
+  // ---------- Mutations ----------
+  function updateSubject(id, value) {
+    const s = findSession(id);
+    if (!s) return;
+    s.subject = value;
+    saveState();
+  }
+
+  // smooth update: no full render
+  function updateMinutesLive(id, value) {
+    const s = findSession(id);
+    if (!s) return;
+
+    let m = Number(value);
+    if (!Number.isFinite(m)) m = 1;
+    m = Math.max(1, Math.round(m));
+
+    s.minutes = m;
+
+    if (!s.running && !s.completed) {
+      s.remainingSeconds = m * 60;
+    }
+
+    updateSessionCardUI(id);
+    updateTopStatsOnly();
+    saveState();
+  }
+
+  function toggleComplete(id, checked) {
+    const s = findSession(id);
+    if (!s) return;
+
+    s.completed = checked;
+
+    if (checked) {
+      s.running = false;
+      clearInterval(timers[id]);
+      timers[id] = null;
+    }
+
+    recalculateTotalStudyMinutes();
+    updateSessionCardUI(id);
+    updateTopStatsOnly();
+    saveState();
+  }
+
+  function startTimer(id) {
+    const s = findSession(id);
+    if (!s || s.completed) return;
+    if (timers[id]) return;
+
+    s.running = true;
+
+    timers[id] = setInterval(() => {
+      if (s.remainingSeconds > 0) {
+        s.remainingSeconds--;
+        const el = document.getElementById("timer-" + id);
+        if (el) el.textContent = formatTime(s.remainingSeconds);
+        saveState();
+      } else {
+        clearInterval(timers[id]);
+        timers[id] = null;
+        s.running = false;
+        s.completed = true;
+        beep();
+        recalculateTotalStudyMinutes();
+        updateSessionCardUI(id);
+        updateTopStatsOnly();
+        saveState();
+      }
+    }, 1000);
+
+    saveState();
+  }
+
+  function pauseTimer(id) {
+    const s = findSession(id);
+    if (!s) return;
+    clearInterval(timers[id]);
+    timers[id] = null;
+    s.running = false;
+    saveState();
+  }
+
+  function resetTimer(id) {
+    const s = findSession(id);
+    if (!s) return;
+    clearInterval(timers[id]);
+    timers[id] = null;
+    s.running = false;
+    s.remainingSeconds = Number(s.minutes || 1) * 60;
+    updateSessionCardUI(id);
+    saveState();
+  }
+
+  function addExtraSession() {
+    const sessions = getSessionsToday();
+    sessions.push(createSessionObject(sessions.length + 1, 30));
+    renderAll();
+  }
+
+  function removeSession(id) {
+    clearInterval(timers[id]);
+    timers[id] = null;
+
+    state.days[state.currentDay].sessions =
+      getSessionsToday().filter(s => s.id !== id);
+
+    state.days[state.currentDay].sessions.forEach((s, i) => s.title = "نوبت " + (i + 1));
+
+    recalculateTotalStudyMinutes();
+    renderAll();
+  }
+
+  function goToNextDay() {
+    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+    state.currentDay += 1;
+    ensureCurrentDayExists();
+    renderAll();
+  }
+
+  function goToPrevDay() {
+    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+    state.currentDay = Math.max(1, state.currentDay - 1);
+    ensureCurrentDayExists();
+    renderAll();
+  }
+
+  function resetToday() {
+    if (!confirm("روز جاری ریست شود؟")) return;
+    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+
+    state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
+    recalculateTotalStudyMinutes();
+    renderAll();
+  }
+
+  function resetAllData() {
+    if (!confirm("کل اطلاعات پاک شود؟")) return;
+    Object.keys(timers).forEach(id => { clearInterval(timers[id]); timers[id] = null; });
+
+    state = createInitialState();
+    saveState();
+    renderAll();
+  }
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 300);
+    } catch {}
+  }
+
+  // ---------- Analytics & Chart ----------
+  function getDoneMinutesForDay(dayNumber){
+    const day = state.days[dayNumber];
+    if(!day || !Array.isArray(day.sessions)) return 0;
+    return day.sessions.filter(s=>s.completed).reduce((a,s)=>a+Number(s.minutes||0),0);
+  }
+
+  function getTargetMinutesForDay(dayNumber){
+    const day = state.days[dayNumber];
+    const minPlan = getPlanMinimum(dayNumber);
+    if(!day || !Array.isArray(day.sessions)) return minPlan;
+    const sum = day.sessions.reduce((a,s)=>a+Number(s.minutes||0),0);
+    return Math.max(minPlan, sum);
+  }
+
+  function isDayDone(dayNumber){
+    const target = getTargetMinutesForDay(dayNumber);
+    if(target <= 0) return false;
+    const done = getDoneMinutesForDay(dayNumber);
+    return (done / target) >= DONE_THRESHOLD;
+  }
+
+  function computeStreakNow(){
+    let d = state.currentDay;
+    let streak = 0;
+    while(d >= 1 && isDayDone(d)){
+      streak++;
+      d--;
+    }
+    return streak;
+  }
+
+  function computeBestStreak(){
+    let best = 0, cur = 0;
+    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
+    for(let d=1; d<=maxDay; d++){
+      if(isDayDone(d)){ cur++; best = Math.max(best, cur); }
+      else cur = 0;
+    }
+    return best;
+  }
+
+  function computeDaysDoneCount(){
+    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
+    let c = 0;
+    for(let d=1; d<=maxDay; d++){
+      if(isDayDone(d)) c++;
+    }
+    return c;
+  }
+
+  function computeAvgPerDay(){
+    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
+    if(maxDay <= 0) return 0;
+    let sum = 0;
+    for(let d=1; d<=maxDay; d++){
+      sum += getDoneMinutesForDay(d);
+    }
+    return Math.round(sum / maxDay);
+  }
+
+  function computeMaxDay(){
+    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
+    let mx = 0;
+    for(let d=1; d<=maxDay; d++){
+      mx = Math.max(mx, getDoneMinutesForDay(d));
+    }
+    return mx;
+  }
+
+  function getLast7DaysSeries(){
+    const end = state.currentDay;
+    const start = Math.max(1, end - 6);
+    const labels = [];
+    const done = [];
+    const target = [];
+    for(let d=start; d<=end; d++){
+      labels.push(d);
+      done.push(getDoneMinutesForDay(d));
+      target.push(getTargetMinutesForDay(d));
+    }
+    return { labels, done, target };
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    r = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  function drawWeekChart(){
+    const canvas = document.getElementById("weekChart");
+    if(!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    // crisp on high-DPI
+    const cssWidth = canvas.clientWidth || 900;
+    const cssHeight = Math.max(220, Math.round(cssWidth * 0.31));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(cssWidth * dpr);
+    canvas.height = Math.floor(cssHeight * dpr);
+    canvas.style.height = cssHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const {labels, done, target} = getLast7DaysSeries();
+    const n = labels.length;
+
+    ctx.clearRect(0,0,cssWidth,cssHeight);
+
+    const pad = {l:46, r:16, t:16, b:34};
+    const W = cssWidth - pad.l - pad.r;
+    const H = cssHeight - pad.t - pad.b;
+
+    const maxVal = Math.max(10, ...done, ...target);
+    const y = v => pad.t + (1 - (v / maxVal)) * H;
+
+    // grid
+    ctx.strokeStyle = "rgba(120,110,160,.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let i=0;i<=4;i++){
+      const yy = pad.t + (H*i/4);
+      ctx.moveTo(pad.l, yy);
+      ctx.lineTo(pad.l+W, yy);
+    }
+    ctx.stroke();
+
+    // y labels
+    ctx.fillStyle = "rgba(95,80,140,.75)";
+    ctx.font = "12px Vazirmatn, Tahoma, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for(let i=0;i<=4;i++){
+      const val = Math.round(maxVal * (1 - i/4));
+      const yy = pad.t + (H*i/4);
+      ctx.fillText(String(val), pad.l - 8, yy);
+    }
+
+    // bars
+    const gap = 10;
+    const barW = (W - gap*(n-1)) / n;
+
+    for(let i=0;i<n;i++){
+      const x = pad.l + i*(barW+gap);
+      const h = (done[i] / maxVal) * H;
+      const yTop = pad.t + (H - h);
+
+      const grad = ctx.createLinearGradient(0, yTop, 0, pad.t+H);
+      grad.addColorStop(0, "rgba(255,143,194,.95)");
+      grad.addColorStop(1, "rgba(124,140,255,.75)");
+      ctx.fillStyle = grad;
+
+      roundRect(ctx, x, yTop, barW, h, 12);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(70,55,120,.85)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText("روز " + labels[i], x + barW/2, pad.t + H + 8);
+    }
+
+    // target dotted line
+    ctx.strokeStyle = "rgba(60,45,120,.85)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,6]);
+    ctx.beginPath();
+    for(let i=0;i<n;i++){
+      const x = pad.l + i*(barW+gap) + barW/2;
+      const yy = y(target[i]);
+      if(i===0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function updateProgressReport(){
+    const set = (id,val) => { const el=document.getElementById(id); if(el) el.textContent = val; };
+    set("daysDone", computeDaysDoneCount());
+    set("streakNow", computeStreakNow());
+    set("streakBest", computeBestStreak());
+    set("avgPerDay", computeAvgPerDay());
+    set("maxDay", computeMaxDay());
+    drawWeekChart();
+  }
+
+  // redraw chart on resize (mobile rotate)
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawWeekChart, 120);
+  });
+
+  // Start
+  renderAll();
+</script>
+</body>
+</html>
