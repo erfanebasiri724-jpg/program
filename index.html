@@ -1,1499 +1,519 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f1ff" />
-  <title>مدیریت مطالعه عرفانه</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلنر صورتی مرور - گنجینه عرفانه 🌸</title>
   <style>
-    :root{
-      --bg0:#ffffff;
-      --bg1:#fbf7ff;
-      --bg2:#f3f7ff;
-      --bg3:#f7fbff;
-
-      --card: rgba(255,255,255,.72);
-      --card2: rgba(255,255,255,.9);
-      --stroke: rgba(255,255,255,.65);
-      --stroke2: rgba(135,120,200,.18);
-
-      --text:#221b33;
-      --muted:#6b6380;
-
-      --p1:#7c8cff;
-      --p2:#a78bfa;
-      --p3:#ff8fc2;
-      --good:#22c55e;
-      --warn:#f59e0b;
-      --bad:#ff4d78;
-      --info:#0ea5e9;
-
-      --shadow: 0 18px 40px rgba(70,45,130,.12);
-      --shadow2: 0 10px 24px rgba(70,45,130,.10);
-
-      --r1: 26px;
-      --r2: 20px;
-      --r3: 16px;
+    :root {
+      --primary: #f472b6;
+      --primary-dark: #db2777;
+      --primary-soft: #fdf2f8;
+      --primary-light: #fbcfe8;
+      --accent: #fb7185;
+      --bg: #fff1f2;
+      --card-bg: #ffffff;
+      --text-main: #831843;
+      --text-muted: #9d174d;
+      --success: #34d399;
+      --success-dark: #059669;
+      --warning: #fbbf24;
+      --warning-dark: #d97706;
+      --danger: #f87171;
+      --border: #fce7f3;
     }
 
-    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
-    html,body{ height:100%; }
-
-    body{
-      margin:0;
-      font-family: Vazirmatn, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      color:var(--text);
-      background:
-        radial-gradient(900px 500px at 12% 8%, rgba(255,143,194,.18), transparent 55%),
-        radial-gradient(900px 600px at 86% 18%, rgba(167,139,250,.18), transparent 55%),
-        radial-gradient(900px 600px at 30% 92%, rgba(124,140,255,.16), transparent 55%),
-        linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
-      padding: 18px 14px 26px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Vazirmatn', sans-serif;
     }
 
-    .container{ max-width: 980px; margin: 0 auto; }
-
-    .glass{
-      background: var(--card);
-      border: 1px solid var(--stroke);
-      box-shadow: var(--shadow);
-      border-radius: var(--r1);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .hero{
-      padding: 18px 16px;
-      overflow:hidden;
-      position:relative;
-    }
-
-    .hero::before{
-      content:"";
-      position:absolute;
-      inset:-2px;
-      background:
-        radial-gradient(600px 260px at 10% 0%, rgba(255,143,194,.22), transparent 60%),
-        radial-gradient(600px 260px at 90% 0%, rgba(124,140,255,.20), transparent 60%);
-      pointer-events:none;
-      filter:saturate(1.1);
-    }
-    .hero > *{ position:relative; }
-
-    .topline{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-bottom: 10px;
-    }
-
-    .title{
-      margin:0;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: -.2px;
-      color: #231a3d;
-    }
-
-    .chip{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      padding: 8px 12px;
-      background: rgba(255,255,255,.85);
-      border: 1px solid rgba(135,120,200,.18);
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #3b2f62;
-      box-shadow: var(--shadow2);
-      white-space:nowrap;
-    }
-
-    .subtitle{
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 13.5px;
-      line-height: 1.9;
-    }
-
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 12px;
-    }
-
-    .kpi{
-      grid-column: span 4;
-      padding: 14px;
-      border-radius: var(--r2);
-      background: var(--card2);
-      border: 1px solid rgba(135,120,200,.16);
-      box-shadow: var(--shadow2);
-      min-height: 92px;
-    }
-    @media (max-width: 820px){
-      .kpi{ grid-column: span 6; }
-    }
-    @media (max-width: 520px){
-      .kpi{ grid-column: span 12; }
-    }
-
-    .kpi .label{
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .kpi .value{
-      font-size: 24px;
-      font-weight: 900;
-      color:#2a1f48;
-      letter-spacing: -.2px;
-    }
-    .kpi .hint{
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 12px;
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
       line-height: 1.6;
     }
 
-    .progressbar{
-      height: 12px;
-      background: rgba(167,139,250,.18);
-      border-radius: 999px;
-      overflow:hidden;
-      margin-top: 10px;
-      border: 1px solid rgba(135,120,200,.12);
-    }
-    .progressfill{
-      height:100%;
-      width:0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--p3), var(--p2), var(--p1));
-      transition: width .25s ease;
+    header {
+      background: linear-gradient(135deg, #f472b6, #ec4899, #db2777);
+      color: white;
+      padding: 1.5rem 1.2rem;
+      border-radius: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.3);
+      border: 3px solid #fbcfe8;
     }
 
-    .actions{
-      margin-top: 14px;
-      display:flex;
-      flex-wrap:wrap;
-      gap:10px;
+    h1 {
+      font-size: 1.35rem;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
-    button{
-      border:0;
-      cursor:pointer;
-      font-family:inherit;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(255,255,255,.9);
-      color:#3b2f62;
+    .header-desc {
+      font-size: 0.85rem;
+      opacity: 0.95;
+    }
+
+    .notif-bar {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 1rem;
+      padding: 0.8rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      gap: 0.5rem;
+      box-shadow: 0 4px 6px -1px rgba(244, 114, 182, 0.1);
+    }
+
+    .notif-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-notif {
+      background: linear-gradient(135deg, #fbcfe8, #f472b6);
+      color: #831843;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-notif:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(244, 114, 182, 0.3);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 1.25rem;
+      padding: 1.2rem;
+      margin-bottom: 1.2rem;
+      border: 2px solid var(--border);
+      box-shadow: 0 8px 16px -4px rgba(244, 114, 182, 0.12);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
       font-weight: 800;
-      font-size: 13.5px;
-      border:1px solid rgba(135,120,200,.16);
-      box-shadow: var(--shadow2);
-      transition: transform .15s ease, filter .15s ease, opacity .2s ease;
-    }
-    button:active{ transform: translateY(1px) scale(.99); }
-    button:hover{ filter: saturate(1.05); }
-    button:disabled{ opacity:.55; cursor:not-allowed; }
-
-    .btn-primary{
-      color:white;
-      border:0;
-      background: linear-gradient(135deg, var(--p2), var(--p1));
-      box-shadow: 0 14px 28px rgba(124,140,255,.22);
-    }
-    .btn-pink{
-      color:white;
-      border:0;
-      background: linear-gradient(135deg, #ffb3d9, var(--p3));
-      box-shadow: 0 14px 28px rgba(255,143,194,.22);
-    }
-    .btn-mint{
-      color:white;
-      border:0;
-      background: linear-gradient(135deg, #7ee7c7, #2dd4bf);
-      box-shadow: 0 14px 28px rgba(45,212,191,.18);
-    }
-    .btn-danger{
-      color:white;
-      border:0;
-      background: linear-gradient(135deg, #ff7aa0, var(--bad));
-      box-shadow: 0 14px 28px rgba(255,77,120,.20);
-    }
-    .btn-warn{
-      color:white;
-      border:0;
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      box-shadow: 0 14px 28px rgba(245,158,11,.20);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--primary-dark);
     }
 
-    .section{
-      margin-top: 14px;
-      padding: 14px;
-    }
-
-    .section-title{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-bottom: 12px;
-    }
-
-    .section-title h2{
-      margin:0;
-      font-size: 18px;
-      font-weight: 900;
-      color:#2a1f48;
-      letter-spacing: -.2px;
-    }
-
-    .small{
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .sessions{ display:grid; gap: 12px; }
-
-    .session{
-      background: rgba(255,255,255,.88);
-      border:1px solid rgba(135,120,200,.16);
-      box-shadow: var(--shadow2);
-      border-radius: var(--r1);
-      padding: 14px;
-      transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease;
-    }
-
-    .session.running-card{
-      border-color: rgba(124,140,255,.42);
-      box-shadow: 0 12px 30px rgba(124,140,255,.16);
-    }
-
-    .session-top{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-bottom: 10px;
-    }
-
-    .session-name{
-      font-size: 15.5px;
-      font-weight: 900;
-      color:#2a1f48;
-    }
-
-    .badge{
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      background: rgba(167,139,250,.16);
-      color:#4f3fb4;
-      border:1px solid rgba(167,139,250,.22);
-      white-space:nowrap;
-    }
-    .badge.done{
-      background: rgba(34,197,94,.14);
-      border-color: rgba(34,197,94,.22);
-      color:#0f7a37;
-    }
-
-    .status-pill{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      padding:6px 10px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:900;
-      border:1px solid transparent;
-    }
-    .status-ready{
-      background: rgba(14,165,233,.10);
-      color: #0369a1;
-      border-color: rgba(14,165,233,.16);
-    }
-    .status-running{
-      background: rgba(124,140,255,.14);
-      color:#4338ca;
-      border-color: rgba(124,140,255,.20);
-    }
-    .status-paused{
-      background: rgba(245,158,11,.14);
-      color:#b45309;
-      border-color: rgba(245,158,11,.20);
-    }
-    .status-done{
-      background: rgba(34,197,94,.14);
-      color:#15803d;
-      border-color: rgba(34,197,94,.20);
-    }
-
-    .session-grid{
-      display:grid;
-      grid-template-columns: 1.15fr .85fr;
-      gap: 12px;
-    }
-    @media (max-width: 760px){ .session-grid{ grid-template-columns:1fr; } }
-
-    label{
-      display:block;
-      font-size: 12.5px;
-      color: var(--muted);
+    .badge-count {
+      background: #ffe4e6;
+      color: #e11d48;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 9999px;
       font-weight: 800;
-      margin: 10px 0 8px;
+      border: 1px solid #fecdd3;
     }
 
-    input[type="text"], input[type="number"]{
-      width:100%;
-      border: 1px solid rgba(135,120,200,.18);
-      border-radius: 16px;
-      padding: 12px 12px;
-      font-size: 14px;
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 0.85rem;
+      border: 2px solid var(--primary-light);
+      font-size: 0.95rem;
       outline: none;
-      background: rgba(255,255,255,.96);
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.0);
-    }
-    input[type="text"]:focus, input[type="number"]:focus{
-      border-color: rgba(124,140,255,.55);
-      box-shadow: 0 0 0 4px rgba(124,140,255,.18);
+      background: #fffafb;
+      color: var(--text-main);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .row2{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 520px){ .row2{ grid-template-columns: 1fr; } }
-
-    input[type="range"]{
-      width:100%;
-      height: 36px;
-      accent-color: #7c8cff;
+    input:focus {
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.2);
+      background: #ffffff;
     }
 
-    .timerbox{
-      border-radius: var(--r1);
-      border: 1px solid rgba(135,120,200,.16);
-      background:
-        radial-gradient(500px 220px at 0% 0%, rgba(255,143,194,.18), transparent 60%),
-        radial-gradient(520px 240px at 100% 0%, rgba(124,140,255,.16), transparent 60%),
-        linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.72));
-      padding: 12px;
-      box-shadow: var(--shadow2);
+    .btn-submit {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 0.85rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.25);
     }
 
-    .timer{
-      direction:ltr;
-      text-align:center;
-      font-size: 30px;
-      font-weight: 1000;
-      letter-spacing: .5px;
-      color:#2c2160;
-      margin: 6px 0 10px;
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(219, 39, 119, 0.35);
     }
 
-    .timer-actions{
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      justify-content:center;
+    .sheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
     }
 
-    .checkrow{
-      margin-top: 12px;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-    input[type="checkbox"]{
-      width: 20px; height: 20px;
-      accent-color:#7c8cff;
-    }
-
-    .divider{
-      height:1px;
-      background: rgba(135,120,200,.16);
-      margin: 12px 0;
-      border-radius:999px;
+    .sheet-card {
+      background: var(--primary-soft);
+      border: 2px solid var(--border);
+      border-right: 6px solid var(--primary);
+      border-radius: 1rem;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.2s;
     }
 
-    .chartwrap{
-      background: rgba(255,255,255,.88);
-      border:1px solid rgba(135,120,200,.16);
-      border-radius: var(--r1);
-      padding: 12px;
-      box-shadow: var(--shadow2);
+    .sheet-card.ready {
+      border-right-color: #f43f5e;
+      background: #fff5f7;
+      box-shadow: 0 4px 10px rgba(244, 63, 94, 0.12);
     }
-    canvas{ display:block; width:100%; height:auto; }
 
-    .footer-note{ margin-top:10px; color:var(--muted); font-size:12.5px; line-height:1.9; }
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sheet-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+    }
+
+    .sheet-stage {
+      font-size: 0.75rem;
+      background: var(--primary-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.5rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .sheet-details {
+      font-size: 0.85rem;
+      color: #9d174d;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 0.55rem 0.6rem;
+      border: none;
+      border-radius: 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .btn-ok {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: white;
+    }
+
+    .btn-retry {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: white;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #f43f5e;
+      border: 1px solid #fecdd3;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-delete:hover {
+      background: #ffe4e6;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: #fffafb;
+      border-radius: 0.8rem;
+      border: 1px dashed var(--primary-light);
+    }
   </style>
 </head>
-
 <body>
-  <div class="container">
 
-    <section class="glass hero">
-      <div class="topline">
-        <h1 class="title">مدیریت مطالعه عرفانه</h1>
-        <div class="chip" id="dayLabel">روز 1</div>
-      </div>
+  <header>
+    <h1>گنجینه صورتی استخدامی عرفانه 🌸🎀</h1>
+    <p class="header-desc">سیستم مرور فاصله‌دار هوشمند و بدون فراموشی ✨</p>
+  </header>
 
-      <p class="subtitle">
-        هدف روزانه <b>پویا</b> است: جمع زمان نوبت‌ها (اما کمتر از حداقل آن روز نمی‌شود).
-        <br/>
-        روزهای ۱ تا ۷ تدریجی، و از روز ۸ به بعد حداقل <b>۲۴۰ دقیقه (۴ ساعت)</b>.
-      </p>
-
-      <div class="grid">
-        <div class="kpi">
-          <div class="label">هدف امروز</div>
-          <div class="value" id="targetToday">—</div>
-          <div class="hint" id="targetHint"></div>
-        </div>
-
-        <div class="kpi">
-          <div class="label">مطالعه انجام‌شده امروز</div>
-          <div class="value" id="doneToday">0 دقیقه</div>
-        </div>
-
-        <div class="kpi">
-          <div class="label">پیشرفت امروز</div>
-          <div class="value" id="progressPercent">0%</div>
-          <div class="progressbar"><div class="progressfill" id="progressFill"></div></div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button onclick="goToPrevDay()">روز قبل</button>
-        <button class="btn-primary" onclick="goToNextDay()">روز بعد</button>
-        <button class="btn-pink" onclick="addExtraSession()">+ افزودن نوبت اضافه</button>
-        <button onclick="requestNotificationPermission()">فعال‌سازی نوتیفیکیشن</button>
-        <button onclick="resetToday()">ریست روز جاری</button>
-        <button class="btn-danger" onclick="resetAllData()">پاک کردن کل اطلاعات</button>
-      </div>
-    </section>
-
-    <section class="glass section">
-      <div class="section-title">
-        <h2>نوبت‌های امروز</h2>
-        <div class="small">فقط یک تایمر همزمان اجرا می‌شود؛ تجربه پایدارتر روی گوشی ✨</div>
-      </div>
-      <div id="sessions" class="sessions"></div>
-    </section>
-
-    <section class="glass section">
-      <div class="section-title">
-        <h2>آمار و نمودار</h2>
-        <div class="small">روز انجام‌شده = حداقل ۸۰٪ هدف روز</div>
-      </div>
-
-      <div class="grid">
-        <div class="kpi">
-          <div class="label">نوبت تکمیل‌شده امروز</div>
-          <div class="value" id="completedSessions">0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">کل نوبت‌های امروز</div>
-          <div class="value" id="totalSessions">0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">مجموع مطالعه کل</div>
-          <div class="value" id="weeklyStudy">0</div>
-          <div class="hint">دقیقه</div>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="grid">
-        <div class="kpi">
-          <div class="label">روزهای انجام‌شده (≥۸۰٪)</div>
-          <div class="value" id="daysDone">0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">زنجیره فعلی</div>
-          <div class="value" id="streakNow">0</div>
-          <div class="hint">روز پشت سر هم</div>
-        </div>
-        <div class="kpi">
-          <div class="label">بهترین زنجیره</div>
-          <div class="value" id="streakBest">0</div>
-        </div>
-      </div>
-
-      <div class="grid" style="margin-top:12px;">
-        <div class="kpi">
-          <div class="label">میانگین دقیقه/روز</div>
-          <div class="value" id="avgPerDay">0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">بیشترین مطالعه در یک روز</div>
-          <div class="value" id="maxDay">0</div>
-          <div class="hint">دقیقه</div>
-        </div>
-        <div class="kpi">
-          <div class="label">نمایش نمودار</div>
-          <div class="value" style="font-size:14px;font-weight:900;color:#2a1f48;">۷ روز اخیر</div>
-          <div class="hint">میله: انجام‌شده | خط: هدف</div>
-        </div>
-      </div>
-
-      <div style="margin-top:12px;" class="chartwrap">
-        <canvas id="weekChart" width="900" height="280"></canvas>
-      </div>
-
-      <div class="footer-note">
-        پایان تایمر = تیک خودکار + beep + نوتیفیکیشن در صورت مجوز.
-        همه اطلاعات روی گوشی ذخیره می‌شوند.
-      </div>
-    </section>
-
+  <!-- فعال‌سازی نوتیفیکیشن -->
+  <div class="notif-bar">
+    <span class="notif-text" id="notif-status">وضعیت اعلان‌ها: غیرفعال</span>
+    <button class="btn-notif" id="btn-toggle-notif" onclick="enableNotifications()">🔔 فعال‌سازی اعلان</button>
   </div>
 
-<script>
-  const STORAGE_KEY = "erfaneh-study-planner-v6";
-  const planMinutes = [90, 120, 150, 180, 210, 225, 240];
-  const defaultAfterDay7 = 240;
-  const DONE_THRESHOLD = 0.8;
+  <!-- کارت مرورهای امروز -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span>⏰ نوبت مرورهای امروز</span>
+      </div>
+      <span class="badge-count" id="count-today">۰ برگه</span>
+    </div>
+    <div id="list-today" class="sheet-list"></div>
+  </section>
 
-  let timers = {};
-  let state = loadState();
+  <!-- فرم ثبت برگه جدید -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span>➕ ثبت برگه‌ی خلاصه جدید</span>
+      </div>
+    </div>
+    <form id="sheet-form" class="form-group">
+      <input type="text" id="input-subject" placeholder="🌸 نام درس یا مبحث (مثلاً: فارسی ششم - کلیات)" required>
+      <input type="text" id="input-pages" placeholder="📝 محدوده صفحات یا نکته (مثلاً: صفحات ۱ تا ۱۰)">
+      <button type="submit" class="btn-submit">ثبت در چرخه مرور 🚀✨</button>
+    </form>
+  </section>
 
-  function getPlanMinimum(dayNumber){
-    if (dayNumber <= planMinutes.length) return planMinutes[dayNumber - 1];
-    return defaultAfterDay7;
-  }
+  <!-- کل برگه‌های ثبت شده -->
+  <section class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span>📂 تمام برگه‌های گنجینه</span>
+      </div>
+      <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" id="count-all">۰ برگه</span>
+    </div>
+    <div id="list-all" class="sheet-list"></div>
+  </section>
 
-  function createSessionObject(index, minutes) {
-    return {
-      id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2),
-      title: "نوبت " + index,
-      subject: "",
-      minutes: minutes,
-      completed: false,
-      remainingSeconds: minutes * 60,
-      running: false,
-      startedAt: null,
-      endTime: null
-    };
-  }
+  <script>
+    // فواصل مرور بر حسب روز: روز ۱ (فردا)، روز ۳، روز ۷، روز ۳۰
+    const INTERVALS = [1, 3, 7, 30];
 
-  function getDefaultSessionsForDay(dayNumber) {
-    const target = getPlanMinimum(dayNumber);
-    if (target === 90)  return [createSessionObject(1,45), createSessionObject(2,45)];
-    if (target === 120) return [createSessionObject(1,60), createSessionObject(2,60)];
-    if (target === 150) return [createSessionObject(1,50), createSessionObject(2,50), createSessionObject(3,50)];
-    if (target === 180) return [createSessionObject(1,60), createSessionObject(2,60), createSessionObject(3,60)];
-    if (target === 210) return [createSessionObject(1,70), createSessionObject(2,70), createSessionObject(3,70)];
-    if (target === 225) return [createSessionObject(1,75), createSessionObject(2,75), createSessionObject(3,75)];
-    return [createSessionObject(1,60), createSessionObject(2,60), createSessionObject(3,60), createSessionObject(4,60)];
-  }
+    let sheets = JSON.parse(localStorage.getItem('erfaneh_study_sheets')) || [];
 
-  function createInitialState() {
-    return {
-      currentDay: 1,
-      totalStudyMinutes: 0,
-      days: { 1: { sessions: getDefaultSessionsForDay(1) } }
-    };
-  }
-
-  function normalizeSession(s){
-    if (typeof s.remainingSeconds !== "number" || !Number.isFinite(s.remainingSeconds)) {
-      s.remainingSeconds = Number(s.minutes || 1) * 60;
+    function saveToStorage() {
+      localStorage.setItem('erfaneh_study_sheets', JSON.stringify(sheets));
+      renderUI();
+      checkAndSendNotification();
     }
-    if (typeof s.running !== "boolean") s.running = false;
-    if (!("startedAt" in s)) s.startedAt = null;
-    if (!("endTime" in s)) s.endTime = null;
-    return s;
-  }
 
-  function loadState() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialState();
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed.days) parsed.days = {};
-      if (!parsed.currentDay) parsed.currentDay = 1;
-      if (typeof parsed.totalStudyMinutes !== "number") parsed.totalStudyMinutes = 0;
-      if (!parsed.days[parsed.currentDay]) {
-        parsed.days[parsed.currentDay] = { sessions: getDefaultSessionsForDay(parsed.currentDay) };
+    function getTodayString() {
+      const now = new Date();
+      return now.toISOString().split('T')[0];
+    }
+
+    function calculateNextDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
+
+    // بررسی نوتیفیکیشن
+    function enableNotifications() {
+      if (!("Notification" in window)) {
+        alert("مرورگر شما از نوتیفیکیشن پشتیبانی نمی‌کند.");
+        return;
       }
-      Object.values(parsed.days).forEach(day => {
-        if (!Array.isArray(day.sessions)) day.sessions = [];
-        day.sessions = day.sessions.map(normalizeSession);
+
+      Notification.requestPermission().then((permission) => {
+        updateNotifStatus();
+        if (permission === "granted") {
+          new Notification("گنجینه استخدامی فعال شد! 🌸✨", {
+            body: "سلام عرفانه جان! هر روز برگه‌های مرور رو سر وقت بهت یادآوری می‌کنم.",
+            icon: "https://cdn-icons-png.flaticon.com/512/2997/2997295.png"
+          });
+        }
       });
-      return parsed;
-    } catch {
-      return createInitialState();
     }
-  }
 
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-
-  function ensureCurrentDayExists() {
-    if (!state.days[state.currentDay]) {
-      state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
-    }
-    state.days[state.currentDay].sessions = state.days[state.currentDay].sessions.map(normalizeSession);
-  }
-
-  function getSessionsToday(){
-    ensureCurrentDayExists();
-    return state.days[state.currentDay].sessions;
-  }
-
-  function findSession(id) {
-    return getSessionsToday().find(s => s.id === id);
-  }
-
-  function formatTime(totalSeconds) {
-    totalSeconds = Math.max(0, Math.ceil(totalSeconds));
-    const min = Math.floor(totalSeconds / 60);
-    const sec = totalSeconds % 60;
-    return String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
-  }
-
-  function getDayLabel(day) {
-    if (day <= 7) return "روز " + day + " از ۷";
-    return "روز " + day + " (تثبیت ۴ ساعت)";
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
-  }
-
-  function getTargetMinutesToday(){
-    const sessions = getSessionsToday();
-    const sum = sessions.reduce((a,s) => a + Number(s.minutes || 0), 0);
-    const minPlan = getPlanMinimum(state.currentDay);
-    return Math.max(minPlan, sum);
-  }
-
-  function calculateDoneMinutesForToday() {
-    return getSessionsToday()
-      .filter(s => s.completed)
-      .reduce((sum, s) => sum + Number(s.minutes || 0), 0);
-  }
-
-  function recalculateTotalStudyMinutes() {
-    let total = 0;
-    Object.values(state.days).forEach(day => {
-      (day.sessions || []).forEach(s => {
-        if (s.completed) total += Number(s.minutes || 0);
-      });
-    });
-    state.totalStudyMinutes = total;
-    saveState();
-  }
-
-  function getRemainingSeconds(s){
-    if (!s.running || !s.endTime) {
-      return Math.max(0, Number(s.remainingSeconds || 0));
-    }
-    const remainingMs = s.endTime - Date.now();
-    return Math.max(0, Math.ceil(remainingMs / 1000));
-  }
-
-  function getSessionStatus(s){
-    if (s.completed) return "done";
-    if (s.running) return "running";
-    const fullSeconds = Number(s.minutes || 1) * 60;
-    if ((s.remainingSeconds || 0) < fullSeconds) return "paused";
-    return "ready";
-  }
-
-  function getStatusMeta(s){
-    const status = getSessionStatus(s);
-    if (status === "done") return {text:"تکمیل شد", cls:"status-done"};
-    if (status === "running") return {text:"در حال اجرا", cls:"status-running"};
-    if (status === "paused") return {text:"متوقف شده", cls:"status-paused"};
-    return {text:"آماده", cls:"status-ready"};
-  }
-
-  function getPrimaryActionMeta(s){
-    if (s.completed) return {label:"انجام شد", disabled:true, className:"btn-primary", mode:"none"};
-    if (s.running) return {label:"توقف", disabled:false, className:"btn-warn", mode:"pause"};
-    const fullSeconds = Number(s.minutes || 1) * 60;
-    if ((s.remainingSeconds || 0) < fullSeconds) {
-      return {label:"ادامه", disabled:false, className:"btn-primary", mode:"resume"};
-    }
-    return {label:"شروع", disabled:false, className:"btn-primary", mode:"start"};
-  }
-
-  function getRunningSessionAnywhere(exceptId = null){
-    for (const day of Object.values(state.days)) {
-      for (const s of (day.sessions || [])) {
-        if (s.running && s.id !== exceptId) return s;
-      }
-    }
-    return null;
-  }
-
-  function notifyTimerDone(session){
-    try {
+    function updateNotifStatus() {
+      const statusText = document.getElementById('notif-status');
+      const btn = document.getElementById('btn-toggle-notif');
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("تایمر تمام شد ⏰", {
-          body: `${session.title}${session.subject ? " - " + session.subject : ""}`,
-          dir: "rtl"
-        });
-      }
-    } catch {}
-  }
-
-  function requestNotificationPermission(){
-    if (!("Notification" in window)) {
-      alert("مرورگر شما نوتیفیکیشن را پشتیبانی نمی‌کند.");
-      return;
-    }
-    Notification.requestPermission().then(permission => {
-      if (permission === "granted") {
-        alert("نوتیفیکیشن فعال شد 🎉");
+        statusText.textContent = "وضعیت اعلان: ✅ فعال است";
+        btn.textContent = "تست اعلان 🔔";
+        btn.onclick = () => checkAndSendNotification(true);
       } else {
-        alert("مجوز نوتیفیکیشن داده نشد.");
+        statusText.textContent = "وضعیت اعلان: ❌ غیرفعال";
+        btn.textContent = "🔔 فعال‌سازی اعلان";
+        btn.onclick = enableNotifications;
       }
-    });
-  }
-
-  function syncSessionTimeState(s){
-    if (!s.running) return false;
-    if (!s.endTime) {
-      s.running = false;
-      return false;
     }
 
-    const remaining = getRemainingSeconds(s);
-    s.remainingSeconds = remaining;
+    function checkAndSendNotification(force = false) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const today = getTodayString();
+      const dueCount = sheets.filter(s => s.nextDate <= today).length;
 
-    if (remaining <= 0) {
-      s.remainingSeconds = 0;
-      s.running = false;
-      s.startedAt = null;
-      s.endTime = null;
-
-      if (!s.completed) {
-        s.completed = true;
-        beep();
-        notifyTimerDone(s);
-        recalculateTotalStudyMinutes();
-      }
-      return true;
-    }
-    return false;
-  }
-
-  function syncAllRunningSessions(){
-    let changed = false;
-    Object.values(state.days).forEach(day => {
-      (day.sessions || []).forEach(s => {
-        const beforeCompleted = s.completed;
-        const beforeRemaining = s.remainingSeconds;
-        const beforeRunning = s.running;
-
-        const finished = syncSessionTimeState(s);
-
-        if (
-          finished ||
-          beforeCompleted !== s.completed ||
-          beforeRemaining !== s.remainingSeconds ||
-          beforeRunning !== s.running
-        ) {
-          changed = true;
+      if (dueCount > 0 || force) {
+        const lastNotifDate = localStorage.getItem('last_notif_date');
+        if (lastNotifDate !== today || force) {
+          new Notification("وقت مرور گنجینه‌ست! 🌸🔔", {
+            body: `عرفانه جان، امروز ${dueCount} برگه برای مرور داری. در حد ۳ دقیقه چکشون کن!`,
+            icon: "https://cdn-icons-png.flaticon.com/512/2997/2997295.png"
+          });
+          if (!force) localStorage.setItem('last_notif_date', today);
         }
+      }
+    }
+
+    // ثبت فرم جدید (اولین مرور می‌ره برای فردا)
+    document.getElementById('sheet-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('input-subject').value.trim();
+      const pages = document.getElementById('input-pages').value.trim() || 'بدون توضیح صفحه';
+
+      const newSheet = {
+        id: Date.now(),
+        subject,
+        pages,
+        stepIndex: 0,
+        nextDate: calculateNextDate(INTERVALS[0]), // فردا
+        created: getTodayString()
+      };
+
+      sheets.push(newSheet);
+      saveToStorage();
+
+      document.getElementById('input-subject').value = '';
+      document.getElementById('input-pages').value = '';
+    });
+
+    // عملکرد دکمه یادم بود
+    window.handleSuccess = function(id) {
+      sheets = sheets.map(s => {
+        if (s.id === id) {
+          const nextStep = s.stepIndex + 1;
+          if (nextStep < INTERVALS.length) {
+            return { ...s, stepIndex: nextStep, nextDate: calculateNextDate(INTERVALS[nextStep]) };
+          } else {
+            return { ...s, stepIndex: nextStep, nextDate: calculateNextDate(60) }; // تثبیت کامل
+          }
+        }
+        return s;
       });
-    });
-
-    if (changed) saveState();
-  }
-
-  function updateTopStatsOnly(){
-    syncAllRunningSessions();
-
-    const target = getTargetMinutesToday();
-    const minPlan = getPlanMinimum(state.currentDay);
-    const sum = getSessionsToday().reduce((a,s)=>a+Number(s.minutes||0),0);
-
-    const done = calculateDoneMinutesForToday();
-    const progress = target ? Math.min(100, Math.round((done / target) * 100)) : 0;
-
-    const sessions = getSessionsToday();
-    const completed = sessions.filter(s => s.completed).length;
-
-    document.getElementById("dayLabel").textContent = getDayLabel(state.currentDay);
-    document.getElementById("targetToday").textContent = target + " دقیقه";
-    document.getElementById("targetHint").textContent =
-      (sum < minPlan)
-        ? `جمع نوبت‌ها: ${sum} دقیقه (حداقل امروز: ${minPlan})`
-        : `جمع نوبت‌ها: ${sum} دقیقه`;
-
-    document.getElementById("doneToday").textContent = done + " دقیقه";
-    document.getElementById("progressPercent").textContent = progress + "%";
-    document.getElementById("progressFill").style.width = progress + "%";
-
-    document.getElementById("completedSessions").textContent = completed;
-    document.getElementById("totalSessions").textContent = sessions.length;
-    document.getElementById("weeklyStudy").textContent = state.totalStudyMinutes;
-
-    updateProgressReport();
-  }
-
-  function updateSessionCardUI(id){
-    const s = findSession(id);
-    if(!s) return;
-
-    syncSessionTimeState(s);
-
-    const card = document.querySelector(`[data-session-id="${id}"]`);
-    if(!card) return;
-
-    card.classList.toggle("running-card", s.running);
-
-    const badge = card.querySelector(".badge");
-    badge.classList.toggle("done", !!s.completed);
-    badge.textContent = s.completed ? "تکمیل شد" : (Number(s.minutes||0) + " دقیقه");
-
-    const num = card.querySelector(`input[type="number"][data-minutes="${id}"]`);
-    const range = card.querySelector(`input[type="range"][data-range="${id}"]`);
-    if(num) num.value = Number(s.minutes||1);
-    if(range) range.value = Number(s.minutes||1);
-
-    const t = card.querySelector(`#timer-${id}`);
-    if(t) t.textContent = formatTime(getRemainingSeconds(s));
-
-    const statusEl = card.querySelector(`#status-${id}`);
-    if (statusEl) {
-      const meta = getStatusMeta(s);
-      statusEl.className = `status-pill ${meta.cls}`;
-      statusEl.textContent = meta.text;
-    }
-
-    const actionBtn = card.querySelector(`#primary-action-${id}`);
-    if (actionBtn) {
-      const meta = getPrimaryActionMeta(s);
-      actionBtn.textContent = meta.label;
-      actionBtn.disabled = meta.disabled;
-      actionBtn.className = meta.className;
-      actionBtn.setAttribute("data-mode", meta.mode);
-    }
-
-    const checkbox = card.querySelector(`input[type="checkbox"][data-check="${id}"]`);
-    if (checkbox) checkbox.checked = !!s.completed;
-  }
-
-  function renderSessions() {
-    const wrap = document.getElementById("sessions");
-    wrap.innerHTML = "";
-
-    getSessionsToday().forEach(session => {
-      syncSessionTimeState(session);
-
-      const card = document.createElement("div");
-      card.className = "session" + (session.running ? " running-card" : "");
-      card.dataset.sessionId = session.id;
-
-      const minutesVal = Number(session.minutes || 1);
-      const statusMeta = getStatusMeta(session);
-      const actionMeta = getPrimaryActionMeta(session);
-
-      card.innerHTML = `
-        <div class="session-top">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="session-name">${session.title}</div>
-            <div id="status-${session.id}" class="status-pill ${statusMeta.cls}">${statusMeta.text}</div>
-          </div>
-          <div class="badge ${session.completed ? 'done' : ''}">
-            ${session.completed ? 'تکمیل شد' : minutesVal + ' دقیقه'}
-          </div>
-        </div>
-
-        <div class="session-grid">
-          <div>
-            <label>موضوع مطالعه</label>
-            <input type="text" value="${escapeHtml(session.subject || '')}" placeholder="مثلاً شبکه، دیتابیس..."
-              oninput="updateSubject('${session.id}', this.value)" />
-
-            <label>مدت نوبت (دقیقه)</label>
-            <div class="row2">
-              <input type="number" min="1" step="1" value="${minutesVal}"
-                data-minutes="${session.id}"
-                oninput="updateMinutesLive('${session.id}', this.value)" />
-
-              <input type="range" min="1" max="240" step="1" value="${minutesVal}"
-                data-range="${session.id}"
-                oninput="updateMinutesLive('${session.id}', this.value)" />
-            </div>
-            <div class="small" style="margin-top:8px;">
-              اگر تایمر روشن باشد، مدت جدید بعد از «ریست تایمر» اعمال می‌شود.
-            </div>
-          </div>
-
-          <div class="timerbox">
-            <div class="timer" id="timer-${session.id}">${formatTime(getRemainingSeconds(session))}</div>
-            <div class="timer-actions">
-              <button
-                id="primary-action-${session.id}"
-                class="${actionMeta.className}"
-                data-mode="${actionMeta.mode}"
-                ${actionMeta.disabled ? "disabled" : ""}
-                onclick="handlePrimaryAction('${session.id}')"
-              >${actionMeta.label}</button>
-
-              <button class="btn-mint" onclick="resetTimer('${session.id}')">ریست</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="checkrow">
-          <input type="checkbox" data-check="${session.id}" ${session.completed ? "checked" : ""} onchange="toggleComplete('${session.id}', this.checked)" />
-          <span style="font-weight:800;color:#3b2f62;">این نوبت انجام شد</span>
-          <button class="btn-danger" onclick="removeSession('${session.id}')">حذف نوبت</button>
-        </div>
-      `;
-
-      wrap.appendChild(card);
-    });
-  }
-
-  function renderAll() {
-    renderSessions();
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function updateSubject(id, value) {
-    const s = findSession(id);
-    if (!s) return;
-    s.subject = value;
-    saveState();
-  }
-
-  function updateMinutesLive(id, value) {
-    const s = findSession(id);
-    if (!s) return;
-
-    let m = Number(value);
-    if (!Number.isFinite(m)) m = 1;
-    m = Math.max(1, Math.round(m));
-
-    s.minutes = m;
-
-    if (!s.running && !s.completed) {
-      s.remainingSeconds = m * 60;
-    }
-
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function toggleComplete(id, checked) {
-    const s = findSession(id);
-    if (!s) return;
-
-    if (checked) {
-      s.completed = true;
-      s.running = false;
-      s.startedAt = null;
-      s.endTime = null;
-      clearInterval(timers[id]);
-      timers[id] = null;
-    } else {
-      s.completed = false;
-      s.running = false;
-      s.startedAt = null;
-      s.endTime = null;
-      if (s.remainingSeconds <= 0) {
-        s.remainingSeconds = Number(s.minutes || 1) * 60;
-      }
-    }
-
-    recalculateTotalStudyMinutes();
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function handlePrimaryAction(id){
-    const s = findSession(id);
-    if (!s) return;
-
-    const meta = getPrimaryActionMeta(s);
-    if (meta.mode === "pause") pauseTimer(id);
-    else if (meta.mode === "resume") resumeTimer(id);
-    else if (meta.mode === "start") startTimer(id);
-  }
-
-  function startTimer(id) {
-    const s = findSession(id);
-    if (!s || s.completed) return;
-
-    syncSessionTimeState(s);
-    if (s.running) return;
-
-    const another = getRunningSessionAnywhere(id);
-    if (another) {
-      alert("اول تایمر نوبتِ در حال اجرا را متوقف کن 🌸");
-      return;
-    }
-
-    s.running = true;
-    s.startedAt = Date.now();
-    s.endTime = Date.now() + (Math.max(0, Number(s.remainingSeconds || 0)) * 1000);
-
-    clearInterval(timers[id]);
-    timers[id] = setInterval(() => {
-      const current = findSession(id);
-      if (!current) {
-        clearInterval(timers[id]);
-        timers[id] = null;
-        return;
-      }
-
-      const finished = syncSessionTimeState(current);
-      updateSessionCardUI(id);
-
-      if (finished || !current.running) {
-        clearInterval(timers[id]);
-        timers[id] = null;
-        updateTopStatsOnly();
-        saveState();
-      } else {
-        saveState();
-      }
-    }, 1000);
-
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function resumeTimer(id){
-    const s = findSession(id);
-    if (!s || s.completed || s.running) return;
-
-    const another = getRunningSessionAnywhere(id);
-    if (another) {
-      alert("فقط یک تایمر همزمان مجازه 😌");
-      return;
-    }
-
-    s.running = true;
-    s.startedAt = Date.now();
-    s.endTime = Date.now() + (Math.max(0, Number(s.remainingSeconds || 0)) * 1000);
-
-    clearInterval(timers[id]);
-    timers[id] = setInterval(() => {
-      const current = findSession(id);
-      if (!current) {
-        clearInterval(timers[id]);
-        timers[id] = null;
-        return;
-      }
-
-      const finished = syncSessionTimeState(current);
-      updateSessionCardUI(id);
-
-      if (finished || !current.running) {
-        clearInterval(timers[id]);
-        timers[id] = null;
-        updateTopStatsOnly();
-        saveState();
-      } else {
-        saveState();
-      }
-    }, 1000);
-
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function pauseTimer(id) {
-    const s = findSession(id);
-    if (!s) return;
-
-    s.remainingSeconds = getRemainingSeconds(s);
-    s.running = false;
-    s.startedAt = null;
-    s.endTime = null;
-
-    clearInterval(timers[id]);
-    timers[id] = null;
-
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function resetTimer(id) {
-    const s = findSession(id);
-    if (!s) return;
-
-    clearInterval(timers[id]);
-    timers[id] = null;
-
-    s.running = false;
-    s.startedAt = null;
-    s.endTime = null;
-    s.completed = false;
-    s.remainingSeconds = Number(s.minutes || 1) * 60;
-
-    updateSessionCardUI(id);
-    updateTopStatsOnly();
-    saveState();
-  }
-
-  function addExtraSession() {
-    const sessions = getSessionsToday();
-    sessions.push(createSessionObject(sessions.length + 1, 30));
-    renderAll();
-  }
-
-  function removeSession(id) {
-    clearInterval(timers[id]);
-    timers[id] = null;
-
-    state.days[state.currentDay].sessions =
-      getSessionsToday().filter(s => s.id !== id);
-
-    state.days[state.currentDay].sessions.forEach((s, i) => s.title = "نوبت " + (i + 1));
-
-    recalculateTotalStudyMinutes();
-    renderAll();
-  }
-
-  function stopVisibleDayTimers(){
-    Object.keys(timers).forEach(id => {
-      clearInterval(timers[id]);
-      timers[id] = null;
-    });
-  }
-
-  function goToNextDay() {
-    stopVisibleDayTimers();
-    state.currentDay += 1;
-    ensureCurrentDayExists();
-    renderAll();
-    startVisibleTickers();
-  }
-
-  function goToPrevDay() {
-    stopVisibleDayTimers();
-    state.currentDay = Math.max(1, state.currentDay - 1);
-    ensureCurrentDayExists();
-    renderAll();
-    startVisibleTickers();
-  }
-
-  function resetToday() {
-    if (!confirm("روز جاری ریست شود؟")) return;
-
-    stopVisibleDayTimers();
-    state.days[state.currentDay] = { sessions: getDefaultSessionsForDay(state.currentDay) };
-    recalculateTotalStudyMinutes();
-    renderAll();
-    startVisibleTickers();
-  }
-
-  function resetAllData() {
-    if (!confirm("کل اطلاعات پاک شود؟")) return;
-
-    stopVisibleDayTimers();
-    state = createInitialState();
-    saveState();
-    renderAll();
-    startVisibleTickers();
-  }
-
-  function beep() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = 880;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      setTimeout(() => { osc.stop(); ctx.close(); }, 300);
-    } catch {}
-  }
-
-  function getDoneMinutesForDay(dayNumber){
-    const day = state.days[dayNumber];
-    if(!day || !Array.isArray(day.sessions)) return 0;
-    return day.sessions.filter(s=>s.completed).reduce((a,s)=>a+Number(s.minutes||0),0);
-  }
-
-  function getTargetMinutesForDay(dayNumber){
-    const day = state.days[dayNumber];
-    const minPlan = getPlanMinimum(dayNumber);
-    if(!day || !Array.isArray(day.sessions)) return minPlan;
-    const sum = day.sessions.reduce((a,s)=>a+Number(s.minutes||0),0);
-    return Math.max(minPlan, sum);
-  }
-
-  function isDayDone(dayNumber){
-    const target = getTargetMinutesForDay(dayNumber);
-    if(target <= 0) return false;
-    const done = getDoneMinutesForDay(dayNumber);
-    return (done / target) >= DONE_THRESHOLD;
-  }
-
-  function computeStreakNow(){
-    let d = state.currentDay;
-    let streak = 0;
-    while(d >= 1 && isDayDone(d)){
-      streak++;
-      d--;
-    }
-    return streak;
-  }
-
-  function computeBestStreak(){
-    let best = 0, cur = 0;
-    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
-    for(let d=1; d<=maxDay; d++){
-      if(isDayDone(d)){ cur++; best = Math.max(best, cur); }
-      else cur = 0;
-    }
-    return best;
-  }
-
-  function computeDaysDoneCount(){
-    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
-    let c = 0;
-    for(let d=1; d<=maxDay; d++){
-      if(isDayDone(d)) c++;
-    }
-    return c;
-  }
-
-  function computeAvgPerDay(){
-    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
-    if(maxDay <= 0) return 0;
-    let sum = 0;
-    for(let d=1; d<=maxDay; d++){
-      sum += getDoneMinutesForDay(d);
-    }
-    return Math.round(sum / maxDay);
-  }
-
-  function computeMaxDay(){
-    const maxDay = Math.max(...Object.keys(state.days).map(Number), state.currentDay);
-    let mx = 0;
-    for(let d=1; d<=maxDay; d++){
-      mx = Math.max(mx, getDoneMinutesForDay(d));
-    }
-    return mx;
-  }
-
-  function getLast7DaysSeries(){
-    const end = state.currentDay;
-    const start = Math.max(1, end - 6);
-    const labels = [];
-    const done = [];
-    const target = [];
-    for(let d=start; d<=end; d++){
-      labels.push(d);
-      done.push(getDoneMinutesForDay(d));
-      target.push(getTargetMinutesForDay(d));
-    }
-    return { labels, done, target };
-  }
-
-  function roundRect(ctx, x, y, w, h, r){
-    r = Math.min(r, w/2, h/2);
-    ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.arcTo(x+w, y, x+w, y+h, r);
-    ctx.arcTo(x+w, y+h, x, y+h, r);
-    ctx.arcTo(x, y+h, x, y, r);
-    ctx.arcTo(x, y, x+w, y, r);
-    ctx.closePath();
-  }
-
-  function drawWeekChart(){
-    const canvas = document.getElementById("weekChart");
-    if(!canvas) return;
-    const ctx = canvas.getContext("2d");
-
-    const cssWidth = canvas.clientWidth || 900;
-    const cssHeight = Math.max(220, Math.round(cssWidth * 0.31));
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.floor(cssWidth * dpr);
-    canvas.height = Math.floor(cssHeight * dpr);
-    canvas.style.height = cssHeight + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const {labels, done, target} = getLast7DaysSeries();
-    const n = labels.length;
-
-    ctx.clearRect(0,0,cssWidth,cssHeight);
-
-    const pad = {l:46, r:16, t:16, b:34};
-    const W = cssWidth - pad.l - pad.r;
-    const H = cssHeight - pad.t - pad.b;
-
-    const maxVal = Math.max(10, ...done, ...target);
-    const y = v => pad.t + (1 - (v / maxVal)) * H;
-
-    ctx.strokeStyle = "rgba(120,110,160,.16)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for(let i=0;i<=4;i++){
-      const yy = pad.t + (H*i/4);
-      ctx.moveTo(pad.l, yy);
-      ctx.lineTo(pad.l+W, yy);
-    }
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(95,80,140,.75)";
-    ctx.font = "12px Vazirmatn, Tahoma, sans-serif";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    for(let i=0;i<=4;i++){
-      const val = Math.round(maxVal * (1 - i/4));
-      const yy = pad.t + (H*i/4);
-      ctx.fillText(String(val), pad.l - 8, yy);
-    }
-
-    const gap = 10;
-    const barW = (W - gap*(n-1)) / n;
-
-    for(let i=0;i<n;i++){
-      const x = pad.l + i*(barW+gap);
-      const h = (done[i] / maxVal) * H;
-      const yTop = pad.t + (H - h);
-
-      const grad = ctx.createLinearGradient(0, yTop, 0, pad.t+H);
-      grad.addColorStop(0, "rgba(255,143,194,.95)");
-      grad.addColorStop(1, "rgba(124,140,255,.75)");
-      ctx.fillStyle = grad;
-
-      roundRect(ctx, x, yTop, barW, h, 12);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(70,55,120,.85)";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.fillText("روز " + labels[i], x + barW/2, pad.t + H + 8);
-    }
-
-    ctx.strokeStyle = "rgba(60,45,120,.85)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6,6]);
-    ctx.beginPath();
-    for(let i=0;i<n;i++){
-      const x = pad.l + i*(barW+gap) + barW/2;
-      const yy = y(target[i]);
-      if(i===0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function updateProgressReport(){
-    const set = (id,val) => {
-      const el=document.getElementById(id);
-      if(el) el.textContent = val;
+      saveToStorage();
     };
-    set("daysDone", computeDaysDoneCount());
-    set("streakNow", computeStreakNow());
-    set("streakBest", computeBestStreak());
-    set("avgPerDay", computeAvgPerDay());
-    set("maxDay", computeMaxDay());
-    drawWeekChart();
-  }
 
-  function startVisibleTickers(){
-    stopVisibleDayTimers();
-
-    getSessionsToday().forEach(s => {
-      if (!s.running) return;
-
-      timers[s.id] = setInterval(() => {
-        const current = findSession(s.id);
-        if (!current) {
-          clearInterval(timers[s.id]);
-          timers[s.id] = null;
-          return;
+    // عملکرد دکمه یادم نبود
+    window.handleFail = function(id) {
+      sheets = sheets.map(s => {
+        if (s.id === id) {
+          return { ...s, stepIndex: 0, nextDate: calculateNextDate(INTERVALS[0]) };
         }
+        return s;
+      });
+      saveToStorage();
+    };
 
-        const finished = syncSessionTimeState(current);
-        updateSessionCardUI(current.id);
+    // حذف برگه
+    window.handleDelete = function(id) {
+      if (confirm("آیا مطمئنی این برگه از لیست حذف شود؟")) {
+        sheets = sheets.filter(s => s.id !== id);
+        saveToStorage();
+      }
+    };
 
-        if (finished || !current.running) {
-          clearInterval(timers[current.id]);
-          timers[current.id] = null;
-          updateTopStatsOnly();
-          saveState();
-        }
-      }, 1000);
-    });
-  }
+    function renderUI() {
+      const today = getTodayString();
+      const listToday = document.getElementById('list-today');
+      const listAll = document.getElementById('list-all');
+      const countToday = document.getElementById('count-today');
+      const countAll = document.getElementById('count-all');
 
-  function stopVisibleDayTimers(){
-    Object.keys(timers).forEach(id => {
-      clearInterval(timers[id]);
-      timers[id] = null;
-    });
-  }
+      const dueSheets = sheets.filter(s => s.nextDate <= today);
+      countToday.textContent = `${dueSheets.length} برگه`;
+      countAll.textContent = `${sheets.length} برگه`;
 
-  let resizeTimer = null;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(drawWeekChart, 120);
-  });
+      // رندر مرورهای امروز
+      if (dueSheets.length === 0) {
+        listToday.innerHTML = `<div class="empty-box">🎉 آفرین عرفانه! امروز هیچ برگه‌ای برای مرور نداری یا همه‌شون رو انجام دادی 🎀</div>`;
+      } else {
+        listToday.innerHTML = dueSheets.map(s => `
+          <div class="sheet-card ready">
+            <div class="sheet-top">
+              <span class="sheet-name">${s.subject}</span>
+              <span class="sheet-stage">مرحله ${s.stepIndex + 1} از ۴</span>
+            </div>
+            <div class="sheet-details">${s.pages}</div>
+            <div class="actions">
+              <button class="btn-action btn-ok" onclick="handleSuccess(${s.id})">✅ یادم بود (مرحله بعد)</button>
+              <button class="btn-action btn-retry" onclick="handleFail(${s.id})">⚠️ یادم نبود (فردا دوباره)</button>
+            </div>
+          </div>
+        `).join('');
+      }
 
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      syncAllRunningSessions();
-      renderAll();
-      startVisibleTickers();
+      // رندر تمام برگه‌ها
+      if (sheets.length === 0) {
+        listAll.innerHTML = `<div class="empty-box">هنوز هیچ برگه‌ای اضافه نکردی 🌸</div>`;
+      } else {
+        listAll.innerHTML = sheets.map(s => `
+          <div class="sheet-card">
+            <div class="sheet-top">
+              <span class="sheet-name">${s.subject}</span>
+              <button class="btn-delete" onclick="handleDelete(${s.id})">حذف 🗑️</button>
+            </div>
+            <div class="sheet-details">${s.pages}</div>
+            <div class="sheet-details" style="font-size:0.75rem; margin-top:0.3rem;">
+              📅 نوبت مرور بعدی: <b>${s.nextDate}</b> | سطح: مرحله ${s.stepIndex + 1}
+            </div>
+          </div>
+        `).join('');
+      }
     }
-  });
 
-  window.addEventListener("focus", () => {
-    syncAllRunningSessions();
-    renderAll();
-    startVisibleTickers();
-  });
-
-  window.addEventListener("load", () => {
-    syncAllRunningSessions();
-    renderAll();
-    startVisibleTickers();
-  });
-
-  syncAllRunningSessions();
-  renderAll();
-  startVisibleTickers();
-</script>
+    // راه‌اندازی اولیه
+    updateNotifStatus();
+    renderUI();
+    checkAndSendNotification();
+  </script>
 </body>
 </html>
